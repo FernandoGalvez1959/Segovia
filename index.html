@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a78b8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Segovia">
+<title>Segovia</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="leaflet.css">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root{
+    --vino:#2a78b8; --vino2:#1b5a8c; --crema:#f2f5f8; --papel:#ffffff;
+    --mostaza:#d4a017; --tinta:#1f2933; --gris:#5f6b76; --linea:#d5dde6; --verde:#2f6b3f;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{font-size:18px}
+  body{margin:0;background:var(--crema);color:var(--tinta);
+    font-family:Georgia,"Times New Roman",serif;line-height:1.45;
+    padding-bottom:env(safe-area-inset-bottom)}
+  button,input,textarea,a{font-family:inherit}
+  .azulejo{height:14px;background:
+    linear-gradient(45deg,var(--vino) 25%,transparent 25%) 0 0/14px 14px,
+    linear-gradient(-45deg,var(--vino) 25%,transparent 25%) 0 0/14px 14px,
+    var(--mostaza)}
+  header.top{background:var(--vino);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 16px}
+  header.top .row{display:flex;align-items:center;gap:12px}
+  .back{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:12px;font-size:1rem;padding:10px 14px;min-height:44px}
+  header.top h1{margin:0;font-size:1.5rem;font-weight:700;letter-spacing:.2px}
+  main{max-width:720px;margin:0 auto;padding:16px 16px 40px}
+  .hidden{display:none!important}
+
+  /* Inicio */
+  .hero{text-align:center;padding:26px 8px 10px}
+  .hero h2{font-size:3.2rem;margin:0;color:var(--vino);letter-spacing:1px}
+  .hero p{margin:6px 0 0;color:var(--gris);font-size:1.05rem}
+  .menu{display:grid;gap:14px;margin-top:22px}
+  .tile{display:block;width:100%;text-align:left;background:var(--papel);border:2px solid var(--linea);border-left:8px solid var(--vino);
+    border-radius:16px;padding:18px;color:inherit;font-size:1rem;min-height:84px}
+  .tile:active{background:#e6eef6}
+  .tile b{display:block;font-size:1.35rem;color:var(--vino)}
+  .tile span{color:var(--gris);font-size:.95rem}
+
+  /* Rutas */
+  .intro{background:var(--papel);border:1px solid var(--linea);border-radius:14px;padding:14px 16px;font-size:.98rem}
+  .intro p{margin:0 0 8px}.intro p:last-child{margin:0}
+  .progreso{margin:16px 0 6px;font-weight:700}
+  .barra{height:12px;background:#dfe6ee;border-radius:8px;overflow:hidden}
+  .barra i{display:block;height:100%;width:0;background:var(--verde);transition:width .3s}
+  .acciones{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+  .acciones .btn,.acciones .chip{min-height:44px;padding:8px 6px;font-size:.92rem;border-radius:12px;font-weight:700;text-align:center}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:2px solid var(--vino);background:var(--vino);color:#fff;
+    border-radius:12px;padding:12px 16px;font-size:1rem;text-decoration:none;min-height:48px;font-weight:700}
+  .btn.sec{background:transparent;color:var(--vino)}
+  .btn.ok{background:var(--verde);border-color:var(--verde)}
+  .btn.peq{padding:8px 12px;min-height:42px;font-size:.95rem}
+  .filtros{display:flex;gap:8px;margin:6px 0 4px;flex-wrap:wrap}
+  .chip{border:2px solid var(--linea);background:var(--papel);border-radius:999px;padding:9px 16px;font-size:.95rem;min-height:42px;color:var(--tinta)}
+  .chip.on{background:var(--mostaza);border-color:var(--mostaza);font-weight:700}
+
+  .barrio{margin:26px 0 8px;padding:8px 14px;background:var(--vino2);color:#fff;border-radius:10px;font-size:1.15rem;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .barrio small{font-weight:400;opacity:.85;font-size:.85rem}
+  .card{background:var(--papel);border:2px solid var(--linea);border-radius:16px;padding:16px;margin:12px 0;position:relative}
+  .card.hecha{border-color:var(--verde);background:#f3f8f1}
+  .cab{display:flex;gap:12px;align-items:flex-start}
+  .num{flex:0 0 auto;width:42px;height:42px;border-radius:50%;background:var(--vino);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.15rem}
+  .hecha .num{background:var(--verde)}
+  .cab h3{margin:0;font-size:1.3rem;line-height:1.2}
+  .cab .sub{color:var(--gris);font-size:.9rem;margin-top:2px}
+  .fav{margin-left:auto;background:none;border:0;font-size:1.8rem;line-height:1;padding:4px 6px;min-width:44px;min-height:44px;color:#c9bca4}
+  .fav.on{color:var(--mostaza)}
+  .tapa{margin:12px 0 6px;background:#fdf3d2;border:2px dashed var(--mostaza);border-radius:12px;padding:12px 14px}
+  .tapa .et{font-size:.78rem;text-transform:uppercase;letter-spacing:1px;color:#8a6200;font-weight:700}
+  .tapa .nom{font-size:1.25rem;font-weight:700;color:var(--vino2)}
+  .tapa .det{font-size:.95rem;margin-top:3px}
+  .datos{font-size:.95rem;color:var(--tinta);margin:8px 0}
+  .datos div{margin:2px 0}
+  .aviso{font-size:.9rem;background:#e6f0f9;border-left:4px solid var(--vino);padding:8px 10px;border-radius:6px;margin:8px 0}
+  details{margin-top:8px}
+  summary{cursor:pointer;font-weight:700;color:var(--vino);padding:10px 0;min-height:44px;font-size:1rem}
+  details p{margin:6px 0}
+  ul.tb{margin:6px 0 6px 20px;padding:0}
+  textarea{width:100%;min-height:90px;border:2px solid var(--linea);border-radius:10px;padding:10px;font-size:1rem;background:#fff;color:var(--tinta)}
+  .botones{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .botones .btn{padding:8px 4px;min-height:42px;font-size:.88rem;text-align:center;line-height:1.15}
+  .camino{display:flex;align-items:center;gap:10px;color:var(--gris);font-size:.9rem;margin:2px 0 2px 20px;padding-left:18px;border-left:4px dotted var(--mostaza);min-height:38px}
+  .extra{margin-top:30px;padding:12px 14px;border:2px dashed var(--vino);border-radius:12px;background:#fff;font-size:.95rem}
+  footer{max-width:720px;margin:0 auto;padding:6px 18px 30px;color:var(--gris);font-size:.85rem;text-align:center}
+  .barrio-acc{margin:-2px 0 4px;text-align:right}
+  .barrio-acc a{color:var(--vino);font-size:.95rem;font-weight:700;display:inline-block;padding:8px 4px;min-height:40px}
+  .form{background:var(--papel);border:2px solid var(--vino);border-radius:16px;padding:16px;margin:12px 0}
+  .form h3{margin:0 0 8px;color:var(--vino)}
+  .form label{display:block;font-weight:700;margin:12px 0 4px;font-size:.95rem}
+  .form input,.form select,.form textarea{width:100%;border:2px solid var(--linea);border-radius:10px;padding:11px;font-size:1rem;background:#fff;color:var(--tinta);font-family:inherit}
+  .form textarea{min-height:80px}
+  .propia{display:inline-block;font-size:.78rem;background:var(--mostaza);color:var(--tinta);border-radius:6px;padding:1px 7px;margin-left:6px;font-weight:700}
+  .num.mas{font-size:1.5rem}
+  .webin{margin:8px 0}
+  .indice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+  .bbtn{display:block;width:100%;text-align:left;background:var(--papel);border:2px solid var(--linea);border-left:10px solid var(--c,#2a78b8);
+    border-radius:12px;padding:10px 12px;color:inherit;font-size:1rem;min-height:64px}
+  .bbtn:active{background:#e6eef6}
+  .bbtn b{display:block;font-size:1.02rem;line-height:1.2;color:var(--tinta)}
+  .bbtn span{font-size:.8rem;color:var(--gris)}
+  .enruta{font-size:.85rem;color:var(--gris);margin:-6px 0 12px 20px}
+  .bbtn.on{background:#fdf3d2;border-color:var(--mostaza)}
+  .bbtn.ancho{grid-column:1/-1;text-align:center;min-height:50px;border-left-width:2px;border-color:var(--vino)}
+  #mapa{height:420px;border:2px solid var(--linea);border-radius:14px;margin:6px 0 4px;z-index:0}
+  .nota-mapa{font-size:.8rem;color:var(--gris);text-align:center;margin:0 0 10px}
+  .zona{background:rgba(255,255,255,.88);border:1px solid #888;border-radius:4px;font-weight:700;font-size:10px;padding:0 3px;box-shadow:none}
+  .sin-etiquetas .zona{display:none}
+  .acciones.tres{grid-template-columns:1fr 1fr 1fr}
+  .vacio{text-align:center;color:var(--gris);padding:24px}
+  #mapaP{height:340px;border:2px solid var(--linea);border-radius:14px;margin:10px 0 4px;z-index:0}
+  .pin{background:var(--vino);color:#fff;border:2px solid #fff;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+  .pin.ok{background:var(--verde)}
+  .rdatos{display:flex;gap:10px;flex-wrap:wrap;font-weight:700;color:var(--vino2);margin:6px 0}
+  .tramo{margin:2px 0 2px 20px;padding-left:18px;border-left:4px dotted var(--mostaza);color:var(--gris);font-size:.9rem;min-height:30px;display:flex;align-items:center}
+  .desc{margin:8px 0;font-size:1rem}
+  .menu .tile{position:relative;padding-right:56px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .asa{position:absolute;right:0;top:0;bottom:0;width:52px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;color:#9aa5bf;touch-action:none;cursor:grab}
+  .tile.arrastrando{opacity:.92;box-shadow:0 8px 22px rgba(0,0,0,.28);transform:scale(1.02);z-index:5;position:relative}
+  body.moviendo{overflow:hidden}
+  #inicio .hero{padding:10px 8px 0}
+  #inicio .hero h2{font-size:2.2rem}
+  #inicio .menu{gap:7px;margin-top:10px}
+  #inicio .menu .tile{min-height:0;padding:9px 56px 9px 14px;border-radius:12px;border-left-width:6px}
+  #inicio .menu .tile b{font-size:1.08rem;line-height:1.2}
+  #inicio .asa{width:46px;font-size:1.3rem}
+  #modalX{position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(0,0,0,.5);z-index:50;overflow:auto;padding:12px}
+  #modalX .form{background:#fff;border-radius:14px;padding:14px;max-width:480px;margin:16px auto}
+  .barraX{margin:10px 0}
+  .barraX .btn{width:100%}
+  .barraX.una{grid-template-columns:1fr}
+</style>
+</head>
+<body>
+
+<div id="inicio">
+  <header class="top" style="text-align:center"><div style="font-size:.9rem;opacity:.85">Guía de bolsillo</div></header>
+  <div class="azulejo"></div>
+  <main>
+    <div class="hero">
+      <h2>Segovia</h2>
+    </div>
+    <div class="menu">
+      <button class="tile" id="abrirRutas">
+        <b>🍷 Rutas tabernas</b><span class="asa" aria-label="Arrastrar para mover">⠿</span>
+      </button>
+      <button class="tile" id="abrirTapas">
+        <b>🥓 Tapas típicas</b><span class="asa" aria-label="Arrastrar para mover">⠿</span>
+      </button>
+      <button class="tile" id="abrirMuseos">
+        <b>🖼️ Museos y salas</b><span class="asa" aria-label="Arrastrar para mover">⠿</span>
+      </button>
+      <button class="tile" id="abrirPaseos">
+        <b>🚶 Rutas andando</b><span class="asa" aria-label="Arrastrar para mover">⠿</span>
+      </button>
+      <button class="tile" id="abrirComer">
+        <b>⭐ Restaurantes</b><span class="asa" aria-label="Arrastrar para mover">⠿</span>
+      </button>
+      <button class="tile" id="abrirMonu">
+        <b>🏛️ Monumentos</b><span class="asa" aria-label="Arrastrar para mover">⠿</span>
+      </button>
+      <button class="tile" id="abrirCurio">
+        <b>🔎 Curiosidades</b><span class="asa" aria-label="Arrastrar para mover">⠿</span>
+      </button>
+    </div>
+  </main>
+</div>
+
+<div id="rutas" class="hidden">
+  <header class="top">
+    <div class="row">
+      <button class="back" id="volver" aria-label="Volver">‹ Segovia</button>
+      <h1 id="tituloRutas">Rutas tabernas</h1>
+    </div>
+  </header>
+  <div class="azulejo"></div>
+  <main>
+    <div class="progreso" id="progresoTxt"></div>
+    <div class="barra"><i id="barra"></i></div>
+
+    <div id="vistaIndice">
+      <div class="indice" id="indice"></div>
+      <div id="mapa"></div>
+      <p class="nota-mapa">Zonas aproximadas. Toca una para ver sus tabernas.</p>
+    </div>
+
+    <div id="vistaLista" class="hidden">
+      <div class="acciones" id="filtros">
+        <button class="btn" id="btnAnadir">➕ Añadir taberna</button>
+        <button class="chip on" data-f="todas">Todas</button>
+        <button class="chip" data-f="pendientes">Pendientes</button>
+        <button class="chip" data-f="favoritas">⭐ Favoritas</button>
+      </div>
+      <div id="formAnadir" class="hidden"></div>
+      <div id="lista"></div>
+    </div>
+  </main>
+  <footer>Tiempos de paseo orientativos. Horarios, precios y cartas cambian: conviene llamar antes.</footer>
+</div>
+
+<div id="tapas" class="hidden">
+  <header class="top">
+    <div class="row">
+      <button class="back" id="volverTapas" aria-label="Volver">‹ Segovia</button>
+      <h1>Tapas típicas</h1>
+    </div>
+  </header>
+  <div class="azulejo"></div>
+  <main>
+    <div class="indice" id="indiceT"></div>
+    <div class="acciones tres" id="filtrosT">
+      <button class="chip on" data-ft="todas">Todas</button>
+      <button class="chip" data-ft="pendientes">Pendientes</button>
+      <button class="chip" data-ft="favoritas">⭐ Favoritas</button>
+    </div>
+    <div id="listaT"></div>
+  </main>
+  <footer>Horarios y cartas cambian: conviene llamar antes.</footer>
+</div>
+
+<div id="paseos" class="hidden">
+  <header class="top">
+    <div class="row">
+      <button class="back" id="volverPaseos" aria-label="Volver">‹ Segovia</button>
+      <h1 id="tituloPaseos">Rutas andando</h1>
+    </div>
+  </header>
+  <div class="azulejo"></div>
+  <main>
+    <div class="indice" id="indiceP"></div>
+    <div id="barraPi"></div>
+    <div id="detalleP" class="hidden">
+      <div class="progreso" id="progP"></div>
+      <div class="barra"><i id="barraP"></i></div>
+      <div class="rdatos" id="datosP"></div>
+      <div id="introP" class="intro"></div>
+      <div id="mapaP"></div>
+      <p class="nota-mapa">Trayecto orientativo en línea recta entre paradas. Para el recorrido exacto por las calles usa el botón de abajo.</p>
+      <div class="botones"><a class="btn" id="irP" target="_blank" rel="noopener">🧭 Ruta a pie en Google Maps</a><button class="btn sec" id="otrasP">Otras rutas</button></div>
+      <div id="listaP"></div>
+      <div id="barraPd"></div>
+    </div>
+  </main>
+  <footer>Los enlaces llevan a webs oficiales de turismo. Horarios y precios cambian: confírmalos antes de ir.</footer>
+</div>
+
+<div id="comer" class="hidden">
+  <header class="top">
+    <div class="row">
+      <button class="back" id="volverComer" aria-label="Volver">‹ Segovia</button>
+      <h1>Restaurantes</h1>
+    </div>
+  </header>
+  <div class="azulejo"></div>
+  <main>
+    <div class="indice" id="indiceC"></div>
+    <div class="acciones tres" id="filtrosC">
+      <button class="chip on" data-fc="todas">Todas</button>
+      <button class="chip" data-fc="pendientes">Pendientes</button>
+      <button class="chip" data-fc="favoritas">⭐ Favoritas</button>
+    </div>
+    <div id="listaC"></div>
+  </main>
+  <footer>Distinciones según la selección de la Guía Michelin y de la Guía Repsol 2026 consultadas. Pulsa «Cómo llegar» para ver en Google Maps su puntuación y reseñas actuales. Horarios y precios cambian: reserva con antelación y confírmalos antes.</footer>
+</div>
+
+<div id="museos" class="hidden">
+  <header class="top">
+    <div class="row">
+      <button class="back" id="volverMuseos" aria-label="Volver">‹ Segovia</button>
+      <h1>Museos y salas</h1>
+    </div>
+  </header>
+  <div class="azulejo"></div>
+  <main>
+    <div class="indice" id="indiceM"></div>
+    <div class="acciones tres" id="filtrosM">
+      <button class="chip on" data-fm="todas">Todas</button>
+      <button class="chip" data-fm="pendientes">Pendientes</button>
+      <button class="chip" data-fm="favoritas">⭐ Favoritas</button>
+    </div>
+    <div id="listaM"></div>
+  </main>
+  <footer>Horarios, precios y exposiciones cambian: confírmalos en la web oficial antes de ir.</footer>
+</div>
+
+<div id="monu" class="hidden">
+  <header class="top">
+    <div class="row">
+      <button class="back" id="volver-monu" aria-label="Volver">‹ Segovia</button>
+      <h1>Monumentos</h1>
+    </div>
+  </header>
+  <div class="azulejo"></div>
+  <main>
+    <div class="indice" id="indice-monu"></div>
+    <div class="acciones tres" id="filtros-monu">
+      <button class="chip on" data-fx="monu|todas">Todas</button>
+      <button class="chip" data-fx="monu|pendientes">Pendientes</button>
+      <button class="chip" data-fx="monu|favoritas">⭐ Favoritas</button>
+    </div>
+    <div id="lista-monu"></div>
+  </main>
+  <footer>Horarios, precios y accesos cambian: confírmalos en la web oficial antes de ir.</footer>
+</div>
+
+<div id="curio" class="hidden">
+  <header class="top">
+    <div class="row">
+      <button class="back" id="volver-curio" aria-label="Volver">‹ Segovia</button>
+      <h1>Curiosidades</h1>
+    </div>
+  </header>
+  <div class="azulejo"></div>
+  <main>
+    <div class="indice" id="indice-curio"></div>
+    <div class="acciones tres" id="filtros-curio">
+      <button class="chip on" data-fx="curio|todas">Todas</button>
+      <button class="chip" data-fx="curio|pendientes">Pendientes</button>
+      <button class="chip" data-fx="curio|favoritas">⭐ Favoritas</button>
+    </div>
+    <div id="lista-curio"></div>
+  </main>
+  <footer>Dato curioso o leyenda popular: comprueba horarios y visitas antes de ir.</footer>
+</div>
+
+<div id="modalX" class="hidden"></div>
+
+<script src="leaflet.js"></script>
+<script>
+/* ---------- Datos ---------- */
+var BARRIOS = [
+  {id:"azoguejo", corto:"Acueducto", nombre:"Acueducto – Azoguejo", sub:"Al pie del Acueducto y calle Cervantes"},
+  {id:"real", corto:"Calle Real", nombre:"Calle Real – San Martín", sub:"Calle Juan Bravo hacia la Plaza Mayor"},
+  {id:"plaza", corto:"Plaza Mayor", nombre:"Plaza Mayor y Catedral", sub:"El corazón de la ciudad"},
+  {id:"infanta", corto:"Infanta Isabel", nombre:"Calle Infanta Isabel", sub:"La calle de los bares"},
+  {id:"juderia", corto:"Judería", nombre:"Judería Vieja", sub:"Barrio judío junto a la muralla"},
+  {id:"extramuros", corto:"Extramuros", nombre:"Extramuros: San Marcos y Nueva Segovia", sub:"Fuera de las murallas"},
+  {id:"alrededores", corto:"Alrededores", nombre:"Alrededores de Segovia", sub:"Se hace aparte, en coche"}
+];
+
+var TABERNAS = [
+ {id:"candido", web:"https://mesondecandido.es", barrio:"azoguejo", nombre:"Mesón de Cándido", anio:"Mesón centenario",
+  dir:"Plaza del Azoguejo, 5", metro:"Pegado al Acueducto", tel:"921 425 911",
+  tipo:"Asador",
+  tapa:"Cochinillo asado, trinchado con el borde de un plato",
+  det:"Cochinillo lechal asado en horno de leña. Se corta en la mesa con el canto de un plato, para demostrar lo tierno que está.",
+  tambien:["Judiones de La Granja","Cordero asado","Ponche segoviano"],
+  curio:"El gesto de trocear el cochinillo con un plato lo creó Cándido López, el «Mesonero Mayor de Castilla». Turismo de Castilla y León data el mesón en 1895; otras guías dan 1905.",
+  aviso:"Abre todos los días (13:00–16:30 y 20:00–23:00, según su web). En fin de semana conviene reservar.",
+  camino:"En la calle Cervantes, que sube desde la plaza"},
+ {id:"bernardino", barrio:"azoguejo", nombre:"El Bernardino", anio:"Más de 70 años",
+  dir:"Calle Cervantes, 3", metro:"A pocos pasos del Acueducto", tel:"",
+  tipo:"Asador familiar",
+  tapa:"Cochinillo asado y judiones",
+  det:"Asador de la calle Cervantes con fama de buen cochinillo. Abre de 11:30 a 23:30, así que sirve para comer a horas poco habituales.",
+  tambien:["Judiones de La Granja"],
+  curio:"Además del comedor, vende cochinillo para llevar y para enviar.",
+  aviso:"",
+  camino:"En la misma calle, unos pasos más arriba"},
+ {id:"duque", barrio:"azoguejo", nombre:"Casa Duque", anio:"Desde 1895",
+  dir:"Calle Cervantes, 12", metro:"A pocos pasos del Acueducto", tel:"921 462 487",
+  tipo:"Asador",
+  tapa:"Cochinillo asado y cordero lechal",
+  det:"Uno de los asadores clásicos de la calle Cervantes. Sirven cochinillo, cordero lechal y judiones; otra especialidad de la casa es el soufflé de cangrejo.",
+  tambien:["Judiones de La Granja","Soufflé de cangrejo"],
+  curio:"Su web se presenta como el asador más antiguo de Segovia, fundado en 1895, con los mismos apellidos al frente.",
+  aviso:"Abre de 12:00 a 23:00 sin cerrar al mediodía. En fines de semana y festivos, reserva por teléfono.",
+  camino:""},
+ {id:"castilla", barrio:"real", nombre:"Castilla Tapas y Cañas", anio:"",
+  dir:"Calle Juan Bravo, 58", metro:"En la Calle Real, camino de la Plaza Mayor", tel:"921 462 741",
+  tipo:"Bar de tapas",
+  tapa:"Croquetas caseras y menú segoviano de fin de semana",
+  det:"Bar con terraza en verano. Su menú de fin de semana incluye sopa castellana, judiones y cochinillo con bebida y postre. Las croquetas se han hecho famosas.",
+  tambien:["Sopa castellana","Judiones de La Granja","Cochinillo asado"],
+  curio:"",
+  aviso:"",
+  camino:""},
+ {id:"concepcion", barrio:"plaza", nombre:"La Concepción («La Concha»)", anio:"Desde 1978",
+  dir:"Plaza Mayor, 15", metro:"En la Plaza Mayor", tel:"921 460 930",
+  tipo:"Restaurante",
+  tapa:"Judiones de La Granja",
+  det:"Judiones, croquetas, cochinillo y pulpo braseado, en una casa con terraza en la propia Plaza Mayor.",
+  tambien:["Croquetas","Cochinillo asado","Pulpo braseado"],
+  curio:"Los segovianos casi siempre la llaman «La Concha».",
+  aviso:"Las terrazas de la Plaza Mayor llevan un recargo por el emplazamiento.",
+  camino:"En la misma plaza, a pocos pasos"},
+ {id:"josemaria", barrio:"plaza", nombre:"Restaurante José María", anio:"Desde 1982",
+  dir:"Calle Cronista Lecea, 11", metro:"A un paso de la Plaza Mayor", tel:"921 461 111",
+  tipo:"Asador y barra de tapas",
+  tapa:"Torreznos y patatas revolconas en la barra",
+  det:"Además del comedor tiene una barra muy concurrida donde se tapea: torreznos, morcilla frita y patatas revolconas. El cochinillo es su plato grande.",
+  tambien:["Cochinillo asado","Morcilla frita"],
+  curio:"Lo abrió José María Ruiz en 1982. Figura en la Guía Michelin (seleccionado, sin estrella) y tiene bodega propia.",
+  aviso:"Cocina de 12:00 a 22:30 (hasta las 23:00 viernes y sábado).",
+  camino:""},
+ {id:"cochifrito", barrio:"plaza", nombre:"Cochifrito Plaza", anio:"",
+  dir:"Plaza Mayor, 3", metro:"En la Plaza Mayor", tel:"",
+  tipo:"Bar de tostas",
+  tapa:"Tostas y la gyoza de cordero premiada",
+  det:"Bar en la Plaza Mayor de tostas y tapas de carta. Ganó la categoría profesional del concurso provincial de tapas con una gyoza de cordero.",
+  tambien:[],
+  curio:"",
+  aviso:"Cierra los miércoles. Abre de 10:00 a 1:00 (hasta las 2:00 los sábados). Las tostas se pagan aparte.",
+  camino:""},
+ {id:"sitio", barrio:"infanta", nombre:"El Sitio", anio:"",
+  dir:"Calle Infanta Isabel, 9", metro:"En la calle de los bares", tel:"",
+  tipo:"Bar de pinchos",
+  tapa:"Pinchos de barra",
+  det:"Ambiente rústico en la calle Infanta Isabel. Los pinchos de barra se piden por unidad.",
+  tambien:[],
+  curio:"",
+  aviso:"El horario que dan las guías es contradictorio: confírmalo antes de ir.",
+  camino:"En la misma calle, a pocos pasos"},
+ {id:"santana", barrio:"infanta", nombre:"Bar Santana", anio:"",
+  dir:"Calle Infanta Isabel, 18", metro:"En la calle de los bares", tel:"",
+  tipo:"Bar de copas y tapas",
+  tapa:"Tapas con la bebida y buena música",
+  det:"Ambiente bohemio y programación musical. Es un sitio más de tarde y noche que de mediodía.",
+  tambien:[],
+  curio:"",
+  aviso:"Entre semana no abre antes de las 19:00; sábados y domingos, desde las 13:00. Viernes y sábado cierra a las 3:00.",
+  camino:""},
+ {id:"fogon", barrio:"juderia", nombre:"La Taberna del Fogón", anio:"",
+  dir:"Calle Judería Vieja, 17", metro:"En plena Judería Vieja", tel:"",
+  tipo:"Taberna",
+  tapa:"Tostas, tapas y raciones",
+  det:"Taberna en el barrio judío, con tostas, tapas y raciones de carta. Muy cerca está el restaurante El Fogón Sefardí, de cocina sefardí.",
+  tambien:[],
+  curio:"",
+  aviso:"Abre los siete días de 11:00 a 16:30 y de 19:30 a 23:00; los fines de semana, sin cortar.",
+  camino:""},
+ {id:"barbero", barrio:"juderia", nombre:"La Bodega del Barbero", anio:"",
+  dir:"Calle Alhóndiga, 2", metro:"Junto a la Judería", tel:"",
+  tipo:"Bodega y tapas",
+  tapa:"Judiones en ración y tinto Cuatro Gatos",
+  det:"Para tomar los judiones en ración con su vino crianza propio, el Cuatro Gatos.",
+  tambien:[],
+  curio:"",
+  aviso:"Cierra los miércoles. Cenas solo los viernes y sábados (19:30–23:30); el resto de días cierra a las 17:00.",
+  camino:""},
+ {id:"sanmarcos", barrio:"extramuros", nombre:"Restaurante San Marcos", anio:"Desde 1955",
+  dir:"Calle San Marcos, 30", metro:"Fuera de las murallas", tel:"921 433 649",
+  tipo:"Asador y marisquería",
+  tapa:"Cochinillo y cigalas",
+  det:"Asador-marisquería clásico fuera del casco antiguo, para quien prefiere salir del bullicio de la Plaza Mayor.",
+  tambien:[],
+  curio:"",
+  aviso:"",
+  camino:""},
+ {id:"casares", barrio:"extramuros", nombre:"Casares", anio:"",
+  dir:"Avenida Padre Claret, 2", metro:"Fuera de las murallas", tel:"921 047 712",
+  tipo:"Asador",
+  tapa:"Cochinillo en horno de leña",
+  det:"Cochinillo asado en horno de leña y caza de temporada.",
+  tambien:["Caza de temporada"],
+  curio:"",
+  aviso:"Tiene menús sin gluten y vegetarianos.",
+  camino:""},
+ {id:"maribel", barrio:"extramuros", nombre:"Asador Maribel", anio:"",
+  dir:"Avenida Padre Claret, 16", metro:"Fuera de las murallas", tel:"921 441 141",
+  tipo:"Asador",
+  tapa:"Cochinillo y lechazo asados",
+  det:"Asados en horno de leña: cochinillo y cordero lechal.",
+  tambien:[],
+  curio:"",
+  aviso:"",
+  camino:"Para la siguiente parada hace falta coche o taxi."},
+ {id:"magullo", barrio:"alrededores", nombre:"Venta Magullo", anio:"Desde 1880",
+  dir:"Ctra. Soria–Plasencia, La Lastrilla", metro:"A pocos kilómetros de Segovia", tel:"921 435 011",
+  tipo:"Venta y asador",
+  tapa:"Asados en horno de leña y ponche segoviano",
+  det:"Antigua venta de paso, hoy un complejo con asador. Ahí se prueban el cochinillo y el ponche segoviano.",
+  tambien:["Ponche segoviano"],
+  curio:"Se fundó en 1880 como venta de paso.",
+  aviso:"Está fuera de la ciudad: mejor ir en coche o taxi.",
+  camino:""}
+];
+
+
+/* ---------- Tapas típicas ---------- */
+var TAPAS_GRUPOS = [
+  {id:"cochinillo", nombre:"Cochinillo asado"},
+  {id:"judiones", nombre:"Judiones de La Granja"},
+  {id:"cordero", nombre:"Cordero lechal asado"},
+  {id:"torreznos", nombre:"Torreznos"},
+  {id:"otras", nombre:"Tapas y pinchos de barra"},
+  {id:"ponche", nombre:"Ponche segoviano"}
+];
+/* Tabernas de la ruta que también salen aquí (siguen en Rutas tabernas) */
+var TAPAS_REFS = {
+  cochinillo:["candido","bernardino","duque","josemaria","concepcion","sanmarcos","casares","maribel","magullo"],
+  judiones:["concepcion","barbero","castilla"],
+  cordero:["candido","duque","maribel"],
+  torreznos:["josemaria"],
+  otras:["cochifrito","sitio","santana","fogon","castilla"],
+  ponche:["magullo"]
+};
+function itemsGrupo(gid){
+  var l = vivos("tapas").filter(function(t){return t.grupo===gid;}).map(function(t){return {t:t, ref:false};});
+  (TAPAS_REFS[gid]||[]).forEach(function(id){
+    var t = TABERNAS.filter(function(x){return x.id===id;})[0];
+    if(t && !OCULTOS[id]) l.push({t:t, ref:true});
+  });
+  return l;
+}
+var TAPAS = [
+ {id:"t-zaca", grupo:"judiones", nombre:"Casa Zaca", anio:"", tipo:"Restaurante en La Granja",
+  dir:"", mapq:"Casa Zaca La Granja de San Ildefonso",
+  tapa:"Judiones de La Granja",
+  det:"Los judiones son una alubia blanca enorme, típica de La Granja de San Ildefonso, y aquí se sirven en su tierra.",
+  aviso:"Está en La Granja de San Ildefonso, fuera de la ciudad. No he podido comprobar su dirección ni su horario: el botón de Maps la busca por el nombre."},
+ {id:"t-excalibur", grupo:"torreznos", nombre:"Excálibur", anio:"", tipo:"Bar de cervezas artesanas",
+  dir:"Plaza Tirso de Molina, 6", tel:"921 443 083",
+  tapa:"Torreznos ibéricos con una cerveza artesana",
+  det:"Su colección de cervezas artesanas es lo que lo distingue; los torreznos son el mejor acompañamiento.",
+  tambien:["Gintonics"]},
+ {id:"t-socorro", grupo:"otras", nombre:"Socorro", anio:"", tipo:"Bar de tapas",
+  dir:"Plaza del Socorro, 9", tel:"921 460 594",
+  tapa:"Vermut con tapa y tortilla",
+  det:"Vermuts, tapas y tortilla en un bar del centro.",
+  tambien:["Hamburguesas"]},
+ {id:"t-ponche-alcazar", grupo:"ponche", nombre:"Confitería El Alcázar", anio:"Abierta desde 1926", tipo:"Confitería",
+  dir:"Plaza Mayor, 13",
+  tapa:"Ponche segoviano",
+  det:"Bizcocho borracho relleno de crema y cubierto de mazapán, con el enrejado de azúcar quemado por encima. Es el postre de toda la vida de Segovia."},
+ {id:"t-ponche-limon", grupo:"ponche", nombre:"Limón y Menta", anio:"", tipo:"Pastelería",
+  dir:"Calle Isabel la Católica, 2",
+  tapa:"Ponche segoviano",
+  det:"Otra pastelería del centro, muy conocida por su ponche."},
+ {id:"t-ponche-acueducto", grupo:"ponche", nombre:"Pastelería Acueducto", anio:"", tipo:"Pastelería",
+  dir:"", mapq:"Pastelería Acueducto Segovia",
+  tapa:"Ponche segoviano",
+  det:"Tiene dos locales en la ciudad.",
+  aviso:"No he podido comprobar sus direcciones: el botón de Maps las busca por el nombre."}
+];
+var filtroT = "todas", grupoT = "todos", seccion = "inicio";
+
+/* ---------- Museos y salas ---------- */
+var MUSEOS_GRUPOS = [
+  {id:"historia", nombre:"Ciudad e historia"},
+  {id:"arte", nombre:"Arte y palacios"},
+  {id:"casas", nombre:"Casas-museo y colecciones"}
+];
+var MUSEOS = [
+ {id:"m-segovia", grupo:"historia", nombre:"Museo de Segovia", tipo:"Arqueología y bellas artes", etq:"Qué ver",
+  tapa:"La Casa del Sol, junto a la muralla",
+  det:"Museo provincial instalado en la Casa del Sol, junto a la muralla. Es de las entradas más baratas de la ciudad.",
+  dir:"Calle Socorro, 11", metro:"Junto a la Puerta de San Andrés",
+  horario:"Martes a sábado 10:00–14:00 y 16:00–19:00 (de julio a septiembre, tarde de 17:00 a 20:00); domingos solo por la mañana. Cierra los lunes.",
+  precio:"Exposición permanente 1 € · temporales 0,60 €",
+  gratis:"Sábados, domingos y festivos.",
+  aviso:"Se paga en taquilla: no hay venta anticipada.",
+  web:"https://www.turismodesegovia.com"},
+ {id:"m-casamoneda", grupo:"historia", nombre:"Real Casa de Moneda", tipo:"Antigua fábrica de moneda y Acueducto", etq:"Qué ver",
+  tapa:"El Centro de Interpretación del Acueducto",
+  det:"Antigua ceca real junto al río Eresma. La entrada incluye el museo, las exposiciones temporales y el Centro de Interpretación del Acueducto.",
+  dir:"Calle Real de la Casa de Moneda", metro:"En el valle del Eresma",
+  horario:"Miércoles a sábado 10:00–14:00 y por la tarde; domingos 10:00–14:30. Cierra lunes y martes. Visitas guiadas de miércoles a domingo a las 12:00 y 16:30.",
+  precio:"General 5 € · reducida 4 € · con guía 6 €",
+  gratis:"Miércoles no festivos.",
+  aviso:"La franja de tarde no figura en la fuente consultada: confírmala en la web.",
+  web:"https://www.casamonedasegovia.es"},
+ {id:"m-juderia", grupo:"historia", nombre:"Centro Didáctico de la Judería", tipo:"Historia judía de Segovia", etq:"Qué ver",
+  tapa:"El legado judío de la ciudad",
+  det:"Centro de interpretación en el barrio judío. Su entrada está incluida en las 48 horas de acceso que da la visita guiada de la Real Casa de Moneda.",
+  dir:"Calle Judería Vieja", tel:"921 462 396",
+  precio:"General 3 € · reducida 2 €",
+  gratis:"Miércoles no festivos.",
+  web:"https://www.turismodesegovia.com"},
+ {id:"m-artilleria", grupo:"historia", nombre:"Academia de Artillería", tipo:"Visita militar", etq:"Qué ver",
+  tapa:"Una visita solo con permiso previo",
+  det:"Visita gratuita, sujeta a disponibilidad.",
+  dir:"", mapq:"Academia de Artillería Segovia",
+  gratis:"Entrada gratuita.",
+  aviso:"Hay que pedirla con tres días de antelación en visitaacademiadeartilleria@mde.es.",
+  web:""},
+ {id:"m-vicente", grupo:"arte", nombre:"Museo de Arte Contemporáneo Esteban Vicente", tipo:"Arte contemporáneo", etq:"Qué ver",
+  tapa:"Obra del pintor Esteban Vicente",
+  det:"Museo de arte contemporáneo dedicado a la obra del pintor Esteban Vicente, junto al monasterio de San Antonio el Real.",
+  dir:"Plaza de San Antonio el Real, 1", metro:"Junto al monasterio de San Antonio el Real", tel:"921 462 010",
+  horario:"Folleto de Turismo de Segovia (abril de 2025): martes a viernes 11:00–14:00 y 17:00–20:00; sábados 11:00–20:00; domingos y festivos 11:00–15:00.",
+  gratis:"Entrada gratuita.",
+  aviso:"El horario cambia según la época: confírmalo en la web.",
+  web:"https://www.museoestebanvicente.es"},
+ {id:"m-lozoya", grupo:"arte", nombre:"Torreón de Lozoya", tipo:"Sala de exposiciones", etq:"Qué ver",
+  tapa:"Exposiciones temporales en una casa torre",
+  det:"Casa torre medieval de la Plaza de San Martín, hoy sala de exposiciones.",
+  dir:"Plaza de San Martín, 5", tel:"921 462 461",
+  gratis:"Las exposiciones temporales tienen entrada gratuita.",
+  aviso:"No he podido comprobar el horario: consúltalo antes de ir.",
+  web:"https://www.fundaciontorreondelozoya.es"},
+ {id:"m-quintanar", grupo:"arte", nombre:"Palacio Quintanar", tipo:"Palacio y centro cultural", etq:"Qué ver",
+  tapa:"Un palacio del centro con entrada libre",
+  det:"Palacio del casco histórico con exposiciones.",
+  dir:"Calle Isabel la Católica, 1",
+  horario:"Domingos 11:00–15:00. Cierra los lunes y los martes; consulta el resto de días.",
+  gratis:"Entrada gratuita.",
+  web:"https://www.palacioquintanar.com"},
+ {id:"m-zuloaga", grupo:"arte", nombre:"Museo Zuloaga", tipo:"Cerámica y pintura", etq:"Qué ver",
+  tapa:"Obra de la familia Zuloaga",
+  det:"Museo dedicado a la familia de artistas Zuloaga, en la antigua iglesia de San Juan de los Caballeros.",
+  dir:"Plaza de Colmenares", tel:"921 463 348",
+  aviso:"No he podido comprobar el horario ni el precio: consúltalos antes de ir.",
+  web:"https://www.turismodesegovia.com"},
+ {id:"m-rodera", grupo:"arte", nombre:"Museo Rodera-Robles", tipo:"Arte contemporáneo", etq:"Qué ver",
+  tapa:"Colección permanente de arte contemporáneo",
+  det:"Museo de arte contemporáneo del casco histórico.",
+  dir:"", mapq:"Museo Rodera-Robles Segovia",
+  precio:"General 2 € · reducida 1 €",
+  gratis:"Miércoles.",
+  aviso:"Alguna fuente da 1 € por la colección permanente: confírmalo en taquilla.",
+  web:"https://www.turismodesegovia.com"},
+ {id:"m-machado", grupo:"casas", nombre:"Casa-Museo de Antonio Machado", tipo:"Casa del poeta", etq:"Qué ver",
+  tapa:"La habitación de la pensión donde vivió el poeta",
+  det:"Pensión donde vivió Antonio Machado más de una década, cuando fue profesor en Segovia. Se conserva su habitación y la casa.",
+  dir:"Calle Desamparados, 5", tel:"921 460 377",
+  precio:"4 € con audioguía · 5 € con visita guiada",
+  gratis:"Miércoles no festivos.",
+  web:"https://www.turismodesegovia.com"},
+ {id:"m-titeres", grupo:"casas", nombre:"Colección de Títeres Francisco Peralta", tipo:"Títeres del mundo", etq:"Qué ver",
+  tapa:"Títeres de muchos países",
+  det:"Colección de títeres, muy visitada con niños. Segovia celebra a mediados de mayo el festival Titirimundi.",
+  dir:"Calle Daoíz, 9", tel:"921 460 501",
+  precio:"General 3 € · reducida 2 €",
+  gratis:"Miércoles no festivos.",
+  aviso:"Confirma la dirección: los listados oficiales no la dan.",
+  web:"https://www.turismodesegovia.com"}
+];
+var filtroM = "todas", grupoM = "todos";
+
+/* ---------- Rutas andando ---------- */
+var PASEOS = [
+ {id:"acueducto-alcazar", color:"#2a78b8", nombre:"Del Acueducto al Alcázar", corto:"Acueducto → Alcázar",
+  intro:"El eje clásico de la ciudad: del Acueducto romano por la Calle Real hasta el Alcázar, con la Plaza Mayor y la Catedral en medio. Todo cuesta arriba al principio.",
+  paradas:[
+   {n:"Acueducto y Plaza del Azoguejo", c:[40.9481,-4.1183], d:"Símbolo de Segovia y Patrimonio de la Humanidad desde 1985. Tiene 167 arcos y su sillería de granito está unida sin argamasa. Junto a él, una copia de la loba capitolina.", u:"https://turismodesegovia.com/en/aqueduct/legend"},
+   {n:"Casa de los Picos", c:[40.9497,-4.1193], d:"Casa de finales del siglo XV con la fachada cubierta de sillares en punta de diamante. Se puede entrar al zaguán y al patio.", u:"https://www.turismodesegovia.com/en/essentials"},
+   {n:"Iglesia de San Martín", c:[40.9503,-4.1204], d:"Uno de los mejores ejemplos del románico segoviano, con galerías porticadas y una plaza muy agradable delante.", u:"https://www.spain.info/es/ruta/segovia-un-dia/"},
+   {n:"Plaza Mayor", c:[40.9506,-4.1226], d:"Centro de la vida de la ciudad, con soportales, el Ayuntamiento, el Teatro Juan Bravo y el ábside de la Catedral.", u:"https://www.turismocastillayleon.com/es/patrimonio-cultura/segovia/patrimonio"},
+   {n:"Catedral", c:[40.9507,-4.1244], d:"Gótica tardía, conocida como la «Dama de las catedrales». Se empezó en 1525 y su torre mide 88 m.", u:"http://www.catedralsegovia.es/"},
+   {n:"Alcázar", c:[40.9528,-4.1326], d:"Fortaleza sobre la confluencia de dos ríos, con forma de proa de barco. Se puede subir a la torre de Juan II, de 152 escalones.", u:"https://www.alcazardesegovia.com"}
+  ]},
+ {id:"p-juderia", color:"#d4a017", nombre:"Judería y muralla", corto:"Judería y muralla",
+  intro:"Un paseo corto y tranquilo por el barrio judío y la muralla sur, desde la Catedral hasta el Paseo del Salón.",
+  paradas:[
+   {n:"Catedral", c:[40.9507,-4.1244], d:"Punto de partida, junto a la Plaza Mayor. Desde aquí se baja hacia la Judería Vieja.", u:"http://www.catedralsegovia.es/"},
+   {n:"Iglesia del Corpus Christi (antigua Sinagoga Mayor)", c:[40.9497,-4.1250], d:"Fue la sinagoga mayor de Segovia y hoy es iglesia, en pleno barrio judío.", u:"https://www.turismodesegovia.com"},
+   {n:"Puerta de San Andrés", c:[40.9487,-4.1268], d:"Puerta de la muralla que daba acceso a la judería. Se puede subir al adarve (2 €, de 10:00 a 14:00).", u:"https://www.turismodesegovia.com"},
+   {n:"Museo de Segovia (Casa del Sol)", c:[40.9488,-4.1272], d:"Museo provincial junto a la muralla. La entrada permanente cuesta 1 €.", u:"https://www.turismodesegovia.com"},
+   {n:"Paseo del Salón de Isabel II", c:[40.9479,-4.1262], d:"Paseo que bordea la ciudad por el sur, con vistas del paisaje que rodea Segovia.", u:"https://www.spain.info/es/ruta/segovia-un-dia/"}
+  ]},
+ {id:"eresma", color:"#2f6b3f", nombre:"Valle del Eresma", corto:"Valle del Eresma",
+  intro:"Bajando del Alcázar al río, un paseo verde por el valle del Eresma, con la Vera Cruz y el Parral. Lleva calzado cómodo: hay cuestas.",
+  paradas:[
+   {n:"Alcázar", c:null, d:"Punto de partida, en lo alto de la cuesta sobre el río.", u:"https://www.alcazardesegovia.com"},
+   {n:"Pradera de San Marcos", c:null, d:"Pradera a los pies del Alcázar, por donde se entra a las rutas del valle del Eresma y del valle del Clamores.", u:"https://www.turismodesegovia.com/sites/default/files/Media/Files/2026-09/2026%20Paseos%20verdes%20por%20la%20ciudad%20de%20Segovia.pdf"},
+   {n:"Iglesia de la Vera Cruz", c:null, d:"Iglesia de planta poligonal del siglo XIII, dedicada en 1208. Hoy se cree que la levantó la Orden del Santo Sepulcro.", u:"https://www.turismocastillayleon.com/es/patrimonio-cultura/turismo-religioso-segovia"},
+   {n:"Monasterio de Santa María del Parral", c:null, d:"Monasterio jerónimo. Se visita con guía de miércoles a domingo (a las 11:00 y a las 17:00); la entrada es a voluntad.", u:"https://www.turismocastillayleon.com/es/patrimonio-cultura/turismo-religioso-segovia"},
+   {n:"Santuario de la Fuencisla", c:null, d:"Santuario de la patrona de Segovia, junto al río.", u:"https://www.turismocastillayleon.com/es/patrimonio-cultura/turismo-religioso-segovia"}
+  ]},
+ {id:"romanico", color:"#a5262e", nombre:"Iglesias románicas", corto:"Iglesias románicas",
+  intro:"Segovia tiene cerca de veinte iglesias románicas repartidas por la ciudad. Esta ruta junta algunas de las más conocidas.",
+  paradas:[
+   {n:"Iglesia de San Martín", c:[40.9503,-4.1204], d:"Quizá la más destacada, en la calle Juan Bravo, a medio camino entre la Catedral y el Acueducto.", u:"https://www.spain.info/es/ruta/segovia-un-dia/"},
+   {n:"Iglesia de San Millán", c:null, d:"Iglesia románica del siglo XII, cerca del Acueducto, con influencia mudéjar.", u:"https://www.turismocastillayleon.com/es/patrimonio-cultura/turismo-religioso-segovia"},
+   {n:"Iglesia de San Esteban", c:null, d:"Famosa por su torre románica, que destaca en el perfil de la ciudad.", u:"https://www.turismocastillayleon.com/es/patrimonio-cultura/turismo-religioso-segovia"},
+   {n:"Iglesia de San Juan de los Caballeros", c:null, d:"Iglesia románica reconvertida en el Museo Zuloaga.", u:"https://www.turismodesegovia.com"},
+   {n:"Iglesia de San Miguel", c:null, d:"Aquí fue proclamada reina Isabel la Católica en 1474.", u:"https://www.turismodesegovia.com"},
+   {n:"Iglesia de la Vera Cruz", c:null, d:"Templo de planta poligonal, dedicado en 1208, al norte de la ciudad.", u:"https://www.turismocastillayleon.com/es/patrimonio-cultura/turismo-religioso-segovia"}
+  ]},
+ {id:"miradores", color:"#d9661b", nombre:"Miradores y torres", corto:"Miradores y torres",
+  intro:"Las mejores vistas de Segovia: desde sus torres y desde los paseos que rodean la ciudad. Se parece a una ciudad convertida en barco: el Alcázar es la proa, la Catedral el mástil y el Acueducto el ancla.",
+  paradas:[
+   {n:"Torre de la Catedral", c:[40.9507,-4.1244], d:"88 m de altura y 308 escalones. Se sube en visita guiada a las 10:30, 12:00, 13:30, 15:00 y 16:30.", u:"http://www.catedralsegovia.es/"},
+   {n:"Torre de Juan II (Alcázar)", c:[40.9528,-4.1326], d:"152 escalones, de caracol estrecho, en un solo sentido. La visita de arriba dura como mucho 25 minutos.", u:"https://www.alcazardesegovia.com"},
+   {n:"Postigo del Consuelo", c:null, d:"Desde aquí se ve el trazado del Acueducto entrando en la ciudad.", u:"https://turismodesegovia.com/sites/default/files/Media/Files/2022-10/Miradores%20en%20Segovia.pdf"},
+   {n:"Paseo del Salón de Isabel II", c:[40.9479,-4.1262], d:"Paseo sobre la muralla sur, con vistas a la sierra y al cinturón verde de la ciudad.", u:"https://www.spain.info/es/ruta/segovia-un-dia/"}
+  ]}
+];
+var rutaP = null, mapaP = null, capaP = null;
+
+/* ---------- Monumentos y Curiosidades ---------- */
+var MONU_GRUPOS = [
+ {id:"romano", nombre:"Acueducto y muralla"},
+ {id:"palacios", nombre:"Alcázar, plazas y casas"},
+ {id:"sacro", nombre:"Iglesias y conventos"},
+ {id:"excursion", nombre:"Excursiones cerca"}
+];
+var MONU = [
+ {id:"mo-acueducto", grupo:"romano", nombre:"Acueducto de Segovia", tipo:"Obra romana, Patrimonio de la Humanidad", dir:"Plaza del Azoguejo", metro:"Centro de la ciudad", etq:"Qué ver", tapa:"167 arcos y 28 m de altura máxima", det:"Se construyó, probablemente, hacia el año 117 d. C. y llevó agua a la ciudad hasta 1973. Sus sillares de granito encajan sin argamasa. Gratis y siempre abierto.", gratis:"Gratis, al aire libre.", web:"https://turismodesegovia.com/en/aqueduct/legend"},
+ {id:"mo-muralla", grupo:"romano", nombre:"Muralla: Puerta de San Andrés", tipo:"Muralla medieval, con subida al adarve", dir:"Ronda de Don Juan II", metro:"Barrio de la Judería", etq:"Qué ver", tapa:"El único sitio donde se sube por dentro a la muralla", det:"La muralla se rodea entera por fuera sin pagar; por dentro solo se sube en esta puerta, que daba acceso a la judería.", horario:"10:00–14:00 los siete días; última entrada a las 13:30.", precio:"General 2 € · reducida 1 €", gratis:"Miércoles no festivos; menores de 12 años.", web:"https://www.turismodesegovia.com"},
+ {id:"mo-alcazar", grupo:"palacios", nombre:"Alcázar de Segovia", tipo:"Fortaleza y palacio real", dir:"Plaza de la Reina Victoria Eugenia", metro:"Extremo oeste del casco histórico", etq:"Qué ver", tapa:"Sus salas y la torre de Juan II (152 escalones)", det:"Fortaleza con forma de proa de barco, sobre la confluencia de los ríos Eresma y Clamores. Fue residencia real durante siglos.", horario:"10:00–19:30 de abril a octubre; 10:00–18:00 de noviembre a marzo. Se corta el acceso media hora antes.", precio:"Alcázar 7 € (reducida 5 €) · Alcázar + torre 10 € (reducida 8 €)", gratis:"Menores de 6 años. Una guía indica martes no festivos de 14:00 a 16:00 solo para ciudadanos de la UE: confírmalo.", aviso:"Las entradas de la torre se eligen al comprar; en temporada alta conviene comprarlas con antelación.", web:"https://www.alcazardesegovia.com"},
+ {id:"mo-plazamayor", grupo:"palacios", nombre:"Plaza Mayor", tipo:"Plaza porticada", dir:"Plaza Mayor", metro:"Centro", etq:"Qué ver", tapa:"Soportales, Ayuntamiento y Teatro Juan Bravo", det:"Corazón de la ciudad, con el ábside de la Catedral al fondo. Muchas terrazas.", gratis:"Gratis."},
+ {id:"mo-picos", grupo:"palacios", nombre:"Casa de los Picos", tipo:"Casa del siglo XV", dir:"Calle Juan Bravo", metro:"Entre el Acueducto y San Martín", etq:"Qué ver", tapa:"Fachada de sillares en punta de diamante", det:"Casa de finales del siglo XV. Se puede entrar al zaguán y al patio, donde hay una sala de exposiciones.", aviso:"Según Turismo de Segovia el interior está cerrado."},
+ {id:"mo-lozoya", grupo:"palacios", nombre:"Torreón de Lozoya", tipo:"Casa torre medieval", dir:"Plaza de San Martín, 5", metro:"Plaza de San Martín", etq:"Qué ver", tapa:"Exposiciones temporales gratuitas", det:"Casa torre medieval de la Plaza de San Martín, hoy sala de exposiciones.", gratis:"Las exposiciones temporales son gratuitas."},
+ {id:"mo-catedral", grupo:"sacro", nombre:"Catedral de Segovia", tipo:"Catedral gótica", dir:"Plaza Mayor", metro:"Plaza Mayor", etq:"Qué ver", tapa:"La torre (88 m, 308 escalones) y el claustro de Juan Guas", det:"Conocida como la «Dama de las catedrales». Se puso la primera piedra el 8 de junio de 1525. El claustro del siglo XV se trasladó piedra a piedra desde la catedral vieja.", horario:"Lunes a sábado 9:30–18:30; domingos 13:30–18:30.", precio:"Visita general 4 € (reducida 3 €) · guiada 6 € · torre 7 € · guiada + torre 10 €", gratis:"Menores de 8 años y segovianos.", aviso:"La visita general incluye el Palacio Episcopal y el museo catedralicio. La torre se sube con guía en horarios fijos.", web:"http://www.catedralsegovia.es/"},
+ {id:"mo-sanmartin", grupo:"sacro", nombre:"Iglesia de San Martín", tipo:"Iglesia románica", dir:"Plaza de San Martín", metro:"Calle Juan Bravo", etq:"Qué ver", tapa:"Galerías porticadas y plaza", det:"Una de las iglesias románicas más destacadas de Segovia.", tel:"921 463 383", aviso:"Los horarios oficiales no coinciden: llama a la parroquia."},
+ {id:"mo-corpus", grupo:"sacro", nombre:"Iglesia del Corpus Christi (antigua Sinagoga Mayor)", tipo:"Iglesia en el barrio judío", dir:"Calle Judería Vieja", metro:"Judería", etq:"Qué ver", tapa:"La sinagoga mayor convertida en iglesia", det:"Fue la sinagoga mayor de la comunidad judía de Segovia.", tel:"690 948 322", aviso:"Para visitarla se reserva por correo en reservascorpus@gmail.com."},
+ {id:"mo-veracruz", grupo:"sacro", nombre:"Iglesia de la Vera Cruz", tipo:"Iglesia de planta poligonal", dir:"Carretera de Zamarramala", metro:"Barrio de San Marcos, al norte", etq:"Qué ver", tapa:"Planta poligonal, dedicada en 1208", det:"La tradición la atribuye a los templarios, pero hoy se cree que la construyó la Orden del Santo Sepulcro de Jerusalén.", horario:"Del 1 de abril al 28 de octubre: miércoles a domingo 10:30–13:30 y 16:30–18:30. Cierra lunes y martes.", precio:"General 3 € · reducida 2 €", aviso:"De noviembre a marzo no hay horario publicado: consúltalo antes de ir."},
+ {id:"mo-parral", grupo:"sacro", nombre:"Monasterio de Santa María del Parral", tipo:"Monasterio jerónimo", dir:"Calle del Parral", metro:"Valle del Eresma", etq:"Qué ver", tapa:"Visita guiada con la comunidad", det:"Monasterio en el valle del Eresma. La entrada es a voluntad.", horario:"Miércoles a domingo, visitas guiadas a las 11:00 y a las 17:00. Cierra lunes y martes."},
+ {id:"mo-antonio", grupo:"sacro", nombre:"Monasterio de San Antonio el Real", tipo:"Monasterio con artesonados", dir:"Plaza de San Antonio el Real", metro:"Junto al Museo Esteban Vicente", etq:"Qué ver", tapa:"Sus artesonados", det:"Monasterio conocido por sus artesonados.", gratis:"Gratis los miércoles a las 16:30 con reserva previa.", tel:"670 206 568"},
+ {id:"mo-sanmiguel", grupo:"sacro", nombre:"Iglesia de San Miguel", tipo:"Iglesia en la Plaza Mayor", dir:"Plaza Mayor", metro:"Junto a la Plaza Mayor", etq:"Qué ver", tapa:"Aquí fue proclamada reina Isabel la Católica", det:"Isabel la Católica fue coronada aquí en 1474."},
+ {id:"mo-fuencisla", grupo:"sacro", nombre:"Santuario de la Virgen de la Fuencisla", tipo:"Santuario de la patrona de Segovia", dir:"", mapq:"Santuario de la Fuencisla Segovia", metro:"Junto al río Eresma", etq:"Qué ver", tapa:"El santuario de la patrona", det:"Santuario de la patrona de la ciudad, junto al río."},
+ {id:"mo-juan-cruz", grupo:"sacro", nombre:"Convento de los Carmelitas Descalzos (San Juan de la Cruz)", tipo:"Convento", dir:"", mapq:"Convento Carmelitas Descalzos San Juan de la Cruz Segovia", metro:"", etq:"Qué ver", tapa:"La tumba de San Juan de la Cruz", det:"Convento donde está enterrado San Juan de la Cruz, ligado a la ruta del santo por Segovia."},
+ {id:"mo-granja", grupo:"excursion", nombre:"Palacio Real de La Granja de San Ildefonso", tipo:"Palacio y jardines", dir:"La Granja de San Ildefonso", metro:"A unos 11 km de Segovia", etq:"Qué ver", tapa:"Los jardines y las fuentes", det:"Palacio de los Borbones con jardines y fuentes. Los jardines son de acceso libre salvo los días de fuentes.", horario:"Martes a domingo 10:00–18:00 de octubre a marzo; 10:00–19:00 de abril a septiembre.", precio:"General 9 € · reducida 4 € · fuentes 5 €", gratis:"Miércoles y domingos por la tarde, para ciudadanos de la UE e iberoamericanos.", aviso:"Cierra los lunes."},
+ {id:"mo-coca", grupo:"excursion", nombre:"Castillo de Coca", tipo:"Castillo mudéjar", dir:"Coca", metro:"En coche, a unos 50 km", etq:"Qué ver", tapa:"Visita guiada con reserva", det:"Castillo mudéjar en la provincia de Segovia.", horario:"11:00–13:00 y 16:30–18:00. Cierra el primer martes de cada mes.", precio:"3 € · 2,50 € (6 a 14 años y mayores de 65)", aviso:"Solo con visita guiada, solo en efectivo y con reserva (617 57 35 54)."},
+ {id:"mo-pedraza", grupo:"excursion", nombre:"Pedraza", tipo:"Villa medieval", dir:"Pedraza", metro:"En coche, a unos 35 km", etq:"Qué ver", tapa:"Castillo-museo Zuloaga y Cárcel de la Villa", det:"Villa amurallada famosa por sus asados de cordero y cochinillo.", precio:"Castillo-museo Zuloaga 8 € (miércoles a domingo) · Cárcel de la Villa 4 €", aviso:"La Cárcel de la Villa cierra los lunes."},
+ {id:"mo-sepulveda", grupo:"excursion", nombre:"Sepúlveda y las Hoces del Duratón", tipo:"Villa y parque natural", dir:"Sepúlveda", metro:"En coche, a unos 60 km", etq:"Qué ver", tapa:"Museos de la villa y el cañón del Duratón", det:"Villa medieval junto al parque natural de las Hoces del Río Duratón.", precio:"Museo de los Fueros 3 € · conjunta con la Cárcel 4 € · tres museos 5 €", aviso:"Horarios no publicados: consulta la oficina de turismo de la Plaza del Trigo."}
+];
+var CURIO_GRUPOS = [
+ {id:"leyendas", nombre:"Leyendas y mitos"},
+ {id:"numeros", nombre:"Datos y cifras"},
+ {id:"historia", nombre:"Personajes e historia"}
+];
+var CURIO = [
+ {id:"cu-diablo", grupo:"leyendas", nombre:"El diablo y el Acueducto", tipo:"Leyenda del Acueducto", dir:"Plaza del Azoguejo", metro:"Acueducto", etq:"La leyenda", tapa:"Una aguadora, un pacto y una piedra que falta", det:"Según la leyenda, una joven aguadora cansada de subir agua a cuestas ofreció su alma al diablo si construía un acueducto antes de que cantara el gallo. Rezó toda la noche y cuando el diablo ponía el último sillar salió el sol. Hoy hay una escultura del diablillo con su piedra."},
+ {id:"cu-diablillo", grupo:"leyendas", nombre:"El diablillo de Segovia", tipo:"Escultura", dir:"Acueducto", metro:"Plaza del Azoguejo", etq:"Qué ver", tapa:"Un diablo con el último sillar", det:"Escultura del diablo derrotado, sosteniendo el sillar que le quedó por colocar, haciéndose un selfi con su obra inacabada."},
+ {id:"cu-barco", grupo:"leyendas", nombre:"Segovia, una ciudad convertida en barco", tipo:"Vista de conjunto", dir:"", mapq:"Mirador del Alcázar Segovia", metro:"", etq:"El dato", tapa:"Alcázar = proa, Catedral = mástil, Acueducto = ancla", det:"Muchos ven el conjunto como un buque: el Alcázar es la proa, la Catedral el mástil central y el Acueducto el ancla echada al mar de la sierra."},
+ {id:"cu-sillares", grupo:"numeros", nombre:"Un Acueducto sin argamasa", tipo:"Ingeniería romana", dir:"Plaza del Azoguejo", metro:"Acueducto", etq:"El dato", tapa:"167 arcos, sillares encajados a hueso", det:"Los sillares de granito encajan sin argamasa ni grapas metálicas. Llegó a funcionar hasta 1973."},
+ {id:"cu-altura", grupo:"numeros", nombre:"28 metros de altura", tipo:"El Acueducto", dir:"Plaza del Azoguejo", metro:"Acueducto", etq:"El dato", tapa:"La mayor altura, en el Azoguejo", det:"El punto más alto está en la plaza del Azoguejo, donde el terreno desciende más."},
+ {id:"cu-loba", grupo:"numeros", nombre:"La loba capitolina", tipo:"Copia a los pies del Acueducto", dir:"Plaza del Azoguejo", metro:"Acueducto", etq:"El dato", tapa:"Una copia de la loba de Roma", det:"Junto al Acueducto hay una copia de la loba capitolina y una placa que lo declara hito de la ingeniería civil."},
+ {id:"cu-torre", grupo:"numeros", nombre:"La torre de la Catedral: 88 m", tipo:"Torre", dir:"Plaza Mayor", metro:"Catedral", etq:"El dato", tapa:"308 escalones y un rayo en 1614", det:"La torre llegó a medir 108 m. Un rayo incendió el chapitel de madera el 18 de septiembre de 1614. Los campaneros y sus familias vivieron en la torre hasta 1950."},
+ {id:"cu-catedral", grupo:"numeros", nombre:"243 años de obra", tipo:"La Catedral", dir:"Plaza Mayor", metro:"Catedral", etq:"El dato", tapa:"1525 → 1768", det:"La primera piedra se puso el 8 de junio de 1525 y la consagración fue el 16 de julio de 1768, según una guía; otras fuentes dan 1789. El claustro de Juan Guas viene de la catedral vieja, trasladado piedra a piedra."},
+ {id:"cu-torreon", grupo:"numeros", nombre:"Torre de Juan II: 152 escalones", tipo:"Alcázar", dir:"Alcázar de Segovia", metro:"Alcázar", etq:"El dato", tapa:"Escalera de caracol de un solo sentido", det:"La escalera es estrecha y sin ascensor. La visita de arriba dura como máximo 25 minutos."},
+ {id:"cu-romanicas", grupo:"numeros", nombre:"Casi veinte iglesias románicas", tipo:"Patrimonio", dir:"", mapq:"Iglesia de San Martín Segovia", metro:"", etq:"El dato", tapa:"Más de 20 templos románicos", det:"Hay hasta veinte iglesias románicas en la ciudad. San Martín es quizá la más destacada."},
+ {id:"cu-cochinillo", grupo:"numeros", nombre:"El cochinillo con Marca de Garantía", tipo:"Gastronomía", dir:"", mapq:"Mesón de Cándido Segovia", metro:"", etq:"El dato", tapa:"Lechones de menos de 21 días", det:"El cochinillo de Segovia tiene su propia Marca de Garantía, que exige lechones locales alimentados con leche materna, de menos de 21 días."},
+ {id:"cu-plato", grupo:"historia", nombre:"Trinchar el cochinillo con un plato", tipo:"Tradición", dir:"Plaza del Azoguejo, 5", metro:"Mesón de Cándido", etq:"La tradición", tapa:"El gesto que creó Cándido López", det:"Cándido López, «Mesonero Mayor de Castilla», empezó a cortar el cochinillo con el borde de un plato para demostrar lo tierno que estaba."},
+ {id:"cu-isabel", grupo:"historia", nombre:"Isabel la Católica, proclamada en Segovia", tipo:"Historia", dir:"Plaza Mayor", metro:"San Miguel", etq:"El dato", tapa:"1474, en la iglesia de San Miguel", det:"Isabel fue coronada en la iglesia de San Miguel en 1474. Fernando el Católico se casó en Segovia en 1505 con Germana de Foix."},
+ {id:"cu-machado", grupo:"historia", nombre:"Machado, profesor en Segovia", tipo:"Literatura", dir:"Calle Desamparados, 5", metro:"Casa-Museo", etq:"El dato", tapa:"Más de diez años en una pensión", det:"El poeta Antonio Machado vivió más de una década en la pensión que hoy es la Casa-Museo, y dedicó versos al río Eresma."},
+ {id:"cu-titeres", grupo:"historia", nombre:"Titirimundi", tipo:"Festival", dir:"", mapq:"Colección de Títeres Francisco Peralta Segovia", metro:"", etq:"El dato", tapa:"A mediados de mayo", det:"Segovia celebra a mediados de mayo el festival internacional de títeres Titirimundi."},
+ {id:"cu-perico", grupo:"historia", nombre:"Perico Delgado, de Segovia", tipo:"Deporte", dir:"", mapq:"Segovia", metro:"", etq:"El dato", tapa:"Ganó la Vuelta a España en 1985 y 1989", det:"El ciclista Pedro «Perico» Delgado nació en Segovia en 1960 y ganó el Tour de Francia en 1988."}
+];
+
+
+/* ---------- Restaurantes ---------- */
+var COMER_GRUPOS = [
+ {id:"michelin", nombre:"Guía Michelin (seleccionados)"},
+ {id:"bib", nombre:"Bib Gourmand"},
+ {id:"soles", nombre:"Guía Repsol"}
+];
+var COMER = [
+ {id:"r-josemaria", grupo:"michelin", nombre:"José María", tipo:"Asador clásico", etq:"Distinción",
+  tapa:"Michelin: seleccionado (sin estrella)", det:"Cochinillo con Marca de Garantía y bodega propia. Muy valorado en Google: 4,6 sobre más de 19.000 reseñas, según una guía de 2026.", dir:"Calle Cronista Lecea, 11", mapq:"Restaurante José María Segovia"},
+ {id:"r-maracaibo", grupo:"michelin", nombre:"Casa Silvano-Maracaibo", tipo:"Cocina de producto", etq:"Distinción",
+  tapa:"Michelin: seleccionado (sin estrella)", det:"Producto de temporada y una bodega de más de 300 referencias. Tiene más de 50 años de historia.", dir:"Paseo Ezequiel González, 25", tel:"921 461 545", mapq:"Maracaibo Segovia Paseo Ezequiel González 25",
+  aviso:"Mediodía de 12:30 a 17:00; cenas solo viernes y sábado (20:00–23:00). Cierra los lunes."},
+ {id:"r-villena", grupo:"michelin", nombre:"Villena", tipo:"Menús degustación", etq:"Distinción",
+  tapa:"Michelin: seleccionado (sin estrella)", det:"Cocina de autor en menú degustación.", dir:"Plazuela de Capuchinos", mapq:"Restaurante Villena Segovia",
+  aviso:"Cierra lunes y martes; solo cenas los viernes y sábados (20:30–23:00). Alguna guía lo cita con estrella: confírmalo en la Guía Michelin."},
+ {id:"r-portada", grupo:"michelin", nombre:"La Portada de Mediodía", tipo:"Cocina tradicional", etq:"Distinción",
+  tapa:"Michelin: seleccionado (sin estrella)", det:"Cocina tradicional en una vieja posada de piedra de Torrecaballeros, a unos 9 km de Segovia.", dir:"Calle San Nicolás de Bari, 31, Torrecaballeros", mapq:"La Portada de Mediodía Torrecaballeros",
+  aviso:"Cierra los lunes; cenas solo viernes y sábado. Hace falta coche."},
+ {id:"r-fundicion", grupo:"bib", nombre:"La Fundición", tipo:"Cocina contemporánea", etq:"Distinción",
+  tapa:"Bib Gourmand", det:"Cocina contemporánea con producto de la sierra, en La Granja de San Ildefonso. El Bib Gourmand premia buena cocina a precio moderado.", dir:"Plazuela de la Calandria, 1, La Granja", mapq:"La Fundición La Granja de San Ildefonso",
+  aviso:"Miércoles a sábado 13:30–16:00 y 20:30–22:00; domingo solo mediodía. Cierra lunes y martes."},
+ {id:"r-candido", grupo:"soles", nombre:"Mesón de Cándido", tipo:"Asador centenario", etq:"Distinción",
+  tapa:"1 Sol Repsol", det:"El máximo referente del cochinillo segoviano, junto al Acueducto.", dir:"Plaza del Azoguejo, 5", tel:"921 425 911", mapq:"Mesón de Cándido Segovia", web:"https://mesondecandido.es"},
+ {id:"r-reina", grupo:"soles", nombre:"Reina XIV", tipo:"Cocina de autor", etq:"Distinción",
+  tapa:"1 Sol Repsol (novedad 2026)", det:"En La Granja de San Ildefonso, con el chef Borja Aldea.", dir:"La Granja de San Ildefonso", mapq:"Reina XIV La Granja de San Ildefonso"},
+ {id:"r-marmitia", grupo:"soles", nombre:"Marmitia (Parador de Segovia)", tipo:"Cocina castellana de mercado", etq:"Distinción",
+  tapa:"Restaurante Guía Repsol 2026", det:"Cocina castellana de mercado en el Parador, con precio desde menos de 35 €. Tiene aparcamiento propio.", dir:"Carretera CL-601a, Segovia–Valladolid", tel:"921 443 737", mapq:"Marmitia Parador de Segovia"}
+];
+var filtroC = "todas", grupoC = "todos";
+function renderComer(){
+  var ix = "";
+  COMER_GRUPOS.forEach(function(g){
+    var n = vivos("comer").filter(function(t){return t.grupo===g.id;}).length;
+    ix += '<button class="bbtn'+(grupoC===g.id?' on':'')+'" data-gc="'+g.id+'"><b>'+esc(g.nombre)+'</b><span>'+n+(n===1?' sitio':' sitios')+'</span></button>';
+  });
+  ix += '<button class="bbtn ancho'+(grupoC==="todos"?' on':'')+'" data-gc="todos"><b>Todos</b></button>';
+  document.getElementById("indiceC").innerHTML = ix;
+  var html = "", algo = false;
+  COMER_GRUPOS.forEach(function(g){
+    if(grupoC!=="todos" && grupoC!==g.id) return;
+    var piezas = "", k = 0;
+    vivos("comer").forEach(function(t){
+      if(t.grupo!==g.id) return;
+      k++;
+      var e = est(t.id);
+      if(filtroC==="pendientes" && e.hecha) return;
+      if(filtroC==="favoritas" && !e.fav) return;
+      piezas += tarjeta(t, k, false); algo = true;
+    });
+    if(piezas) html += '<div class="barrio"><span>'+esc(g.nombre)+'</span></div>'+piezas;
+  });
+  if(!algo) html = '<div class="vacio">No hay ningún sitio en esta lista todavía.</div>';
+  document.getElementById("listaC").innerHTML = barraX("comer") + html;
+}
+
+/* ---------- Orden de los botones de inicio (arrastrar) ---------- */
+function ordenarInicio(){
+  var menu = document.querySelector(".menu"), orden = [];
+  try{ orden = JSON.parse(localStorage.getItem("segovia_orden_v1")||"[]"); }catch(e){}
+  orden.forEach(function(id){ var t = document.getElementById(id); if(t && t.parentNode===menu) menu.appendChild(t); });
+  var arrastre = null, temporizador = null, inicio = null, ultimoArrastre = 0;
+  function guardarOrden(){
+    var ids = Array.prototype.map.call(menu.querySelectorAll(".tile"), function(t){return t.id;});
+    try{ localStorage.setItem("segovia_orden_v1", JSON.stringify(ids)); }catch(e){}
+  }
+  function empezar(t){
+    arrastre = t; t.classList.add("arrastrando"); document.body.classList.add("moviendo");
+    if(navigator.vibrate){ try{ navigator.vibrate(30); }catch(e){} }
+  }
+  function mover(y){
+    var otros = Array.prototype.filter.call(menu.querySelectorAll(".tile"), function(x){return x!==arrastre;});
+    var antes = null;
+    for(var i=0;i<otros.length;i++){
+      var r = otros[i].getBoundingClientRect();
+      if(y < r.top + r.height/2){ antes = otros[i]; break; }
+    }
+    if(antes){ if(arrastre.nextElementSibling!==antes) menu.insertBefore(arrastre, antes); }
+    else if(menu.lastElementChild!==arrastre) menu.appendChild(arrastre);
+  }
+  function terminar(){
+    clearTimeout(temporizador); temporizador = null;
+    if(arrastre){ arrastre.classList.remove("arrastrando"); arrastre = null; document.body.classList.remove("moviendo"); ultimoArrastre = Date.now(); guardarOrden(); }
+    inicio = null;
+  }
+  Array.prototype.forEach.call(menu.querySelectorAll(".tile"), function(t){
+    t.addEventListener("contextmenu", function(ev){ ev.preventDefault(); });
+    t.addEventListener("pointerdown", function(ev){
+      if(ev.button && ev.button!==0) return;
+      inicio = {x:ev.clientX, y:ev.clientY, id:ev.pointerId};
+      if(ev.target.closest(".asa")){ empezar(t); try{ t.setPointerCapture(ev.pointerId); }catch(e){} return; }
+      temporizador = setTimeout(function(){ empezar(t); try{ t.setPointerCapture(inicio.id); }catch(e){} }, 450);
+    });
+    t.addEventListener("pointermove", function(ev){
+      if(arrastre) return;
+      if(temporizador && inicio && (Math.abs(ev.clientX-inicio.x)>8 || Math.abs(ev.clientY-inicio.y)>8)){ clearTimeout(temporizador); temporizador = null; }
+    });
+    t.addEventListener("pointerup", terminar);
+    t.addEventListener("pointercancel", terminar);
+    t.addEventListener("click", function(ev){
+      if(Date.now()-ultimoArrastre<400){ ev.stopImmediatePropagation(); ev.preventDefault(); }
+    }, true);
+  });
+  document.addEventListener("pointermove", function(ev){ if(arrastre) mover(ev.clientY); });
+  document.addEventListener("pointerup", terminar);
+  document.addEventListener("pointercancel", terminar);
+  document.addEventListener("touchmove", function(ev){ if(arrastre) ev.preventDefault(); }, {passive:false});
+}
+
+
+function kmEntre(a,b){
+  var R=6371, r=Math.PI/180, dx=(b[1]-a[1])*r*Math.cos((a[0]+b[0])/2*r), dy=(b[0]-a[0])*r;
+  return Math.sqrt(dx*dx+dy*dy)*R;
+}
+function datosRuta(r){
+  var km=0, i, tr=[];
+  for(i=1;i<r.paradas.length;i++){ var a=r.paradas[i-1].c, b=r.paradas[i].c, k=(a&&b)?kmEntre(a,b)*1.3:0; tr.push(k); km+=k; }
+  return {km:km, tramos:tr, min:Math.round(km/4*60/5)*5};
+}
+function urlPaseo(r){
+  var P=conC(r), f=function(x){return x.c[0]+","+x.c[1];};
+  var u="https://www.google.com/maps/dir/?api=1&travelmode=walking&origin="+f(P[0])+"&destination="+f(P[P.length-1]);
+  if(P.length>2) u+="&waypoints="+P.slice(1,-1).map(f).join("%7C");
+  return u;
+}
+PASEOS.forEach(function(r){ r.paradas.forEach(function(p,i){ p.id = "w-"+r.id+"-"+(i+1); }); });
+function idP(r,i){ return r.paradas[i].id; }
+function rutasP(){
+  var l = PASEOS.filter(function(r){return !OCULTOS[r.id];});
+  EXTRAS.filter(function(x){return x.sec==="paseos";}).forEach(function(x){
+    l.push({id:x.id, x:true, color:"#2a78b8", nombre:x.nombre, corto:x.nombre, intro:x.det||"", paradas:[]});
+  });
+  return l.map(function(r){
+    var extra = EXTRAS.filter(function(x){return x.sec==="paradas" && x.ruta===r.id;}).map(function(x){
+      return {id:x.id, n:x.nombre, d:x.det||"", u:x.web||"", dir:x.dir||"", c:null, x:true};
+    });
+    var c = {}; for(var k in r) c[k] = r[k];
+    c.paradas = r.paradas.filter(function(p){return !OCULTOS[p.id];}).concat(extra);
+    return c;
+  });
+}
+function conC(r){ return r.paradas.filter(function(x){return x.c;}); }
+function renderPaseos(){
+  var ix=document.getElementById("indiceP"), det=document.getElementById("detalleP");
+  if(!rutaP){
+    var h="";
+    rutasP().forEach(function(r){
+      var d=datosRuta(r), v=r.paradas.filter(function(x,i){return est(idP(r,i)).hecha;}).length;
+      h+='<button class="bbtn" style="--c:'+r.color+'" data-gp="'+r.id+'"><b>'+esc(r.corto)+'</b><span>'+r.paradas.length+' paradas'+(conC(r).length>1?' · ≈'+d.km.toFixed(1).replace(".",",")+' km':'')+' · '+v+' vistas</span></button>';
+    });
+    ix.innerHTML=h; ix.classList.remove("hidden"); det.classList.add("hidden");
+    document.getElementById("barraPi").innerHTML=barraX("paseos");
+    document.getElementById("tituloPaseos").textContent="Rutas andando";
+    return;
+  }
+  var r=rutasP().filter(function(x){return x.id===rutaP;})[0];
+  if(!r){ rutaP=null; renderPaseos(); return; }
+  document.getElementById("barraPi").innerHTML="";
+  ix.classList.add("hidden"); det.classList.remove("hidden");
+  var conMapa = conC(r).length>1;
+  document.getElementById("mapaP").classList.toggle("hidden", !conMapa);
+  document.querySelector("#detalleP .nota-mapa").classList.toggle("hidden", !conMapa);
+  document.getElementById("irP").classList.toggle("hidden", !conMapa);
+  document.getElementById("tituloPaseos").textContent=r.corto;
+  var d=datosRuta(r), v=0; r.paradas.forEach(function(x,i){ if(est(idP(r,i)).hecha) v++; });
+  document.getElementById("progP").textContent="Paradas vistas: "+v+" de "+r.paradas.length;
+  document.getElementById("barraP").style.width=(r.paradas.length?Math.round(v/r.paradas.length*100):0)+"%";
+  var hrs=Math.floor(d.min/60), mm=d.min%60;
+  document.getElementById("datosP").innerHTML=(conMapa?'<span>🚶 ≈ '+d.km.toFixed(1).replace(".",",")+' km</span><span>⏱ ≈ '+(hrs?hrs+' h ':'')+(mm?mm+' min':'')+' andando</span>':'')+'<span>📍 '+r.paradas.length+' paradas</span>';
+  document.getElementById("introP").innerHTML='<p>'+esc(r.intro)+'</p><p style="color:var(--gris);font-size:.9rem">'+(conMapa?'Distancia y tiempo calculados en línea recta entre paradas más un margen; sin contar las visitas.':'')+'</p>';
+  if(conMapa) document.getElementById("irP").href=urlPaseo(r);
+  var html="";
+  r.paradas.forEach(function(x,i){
+    var id=idP(r,i), e=est(id);
+    html+='<div class="card'+(e.hecha?' hecha':'')+'" id="c-'+id+'"><div class="cab"><div class="num">'+(i+1)+'</div><div><h3>'+esc(x.n)+'</h3></div>';
+    html+='<button class="fav'+(e.fav?' on':'')+'" data-fav="'+id+'" aria-label="Favorita">'+(e.fav?'★':'☆')+'</button></div>';
+    if(x.d) html+='<p class="desc">'+esc(x.d)+'</p>';
+    if(e.nota) html+='<div class="aviso" style="background:#fff8e1;border-left-color:var(--mostaza)"><b>Mi nota:</b> '+esc(e.nota).replace(/\n/g,"<br>")+'</div>';
+    html+='<details><summary>Mis notas</summary><textarea data-nota="'+id+'" placeholder="Qué te pareció, fotos que hacer…">'+esc(e.nota||"")+'</textarea></details>';
+    html+='<div class="botones"><button class="btn peq '+(e.hecha?'ok':'sec')+'" data-hecha="'+id+'">'+(e.hecha?'✔ Vista':'Marcar vista')+'</button>';
+    var wu=(x.u||"").trim(); if(wu && !/^https?:\/\//i.test(wu)) wu="https://"+wu;
+    if(wu) html+='<a class="btn peq sec" target="_blank" rel="noopener" href="'+esc(wu)+'">🌐 Más información</a>';
+    html+='<a class="btn peq sec" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+(x.c? x.c[0]+','+x.c[1] : encodeURIComponent(x.n+(x.dir?", "+x.dir:"")+", Segovia"))+'">📍 Cómo llegar</a></div>';
+    html+='<div class="botones">'+(x.x?'<button class="btn peq sec" data-xed="'+x.id+'">✏️ Editar</button>':'<span></span>')+'<button class="btn peq sec" data-xdel="'+x.id+'">'+(borrando===x.id?'¿Seguro? Pulsa otra vez':'🗑 Eliminar parada')+'</button></div></div>';
+    if(i<r.paradas.length-1 && d.tramos[i]>0) html+='<div class="tramo">⬇ ≈ '+(Math.round(d.tramos[i]*10)/10).toFixed(1).replace(".",",")+' km · '+Math.max(1,Math.round(d.tramos[i]/4*60))+' min</div>';
+  });
+  if(!r.paradas.length) html='<div class="vacio">Esta ruta no tiene paradas todavía.</div>';
+  document.getElementById("listaP").innerHTML=html;
+  document.getElementById("barraPd").innerHTML=barraX("paradas")+'<div class="botones barraX una"><button class="btn peq sec" data-xdel="'+r.id+'">'+(borrando===r.id?'¿Seguro? Pulsa otra vez':'🗑 Eliminar esta ruta')+'</button></div>';
+  if(conMapa) dibujarPaseo(r);
+}
+function dibujarPaseo(r){
+  var cont=document.getElementById("mapaP");
+  if(typeof L==="undefined"){ cont.innerHTML='<div class="vacio">El mapa necesita conexión a internet.</div>'; return; }
+  if(!mapaP){
+    mapaP=L.map("mapaP",{zoomControl:true});
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(mapaP);
+    capaP=L.layerGroup().addTo(mapaP);
+  }
+  capaP.clearLayers();
+  var pts=conC(r).map(function(x){return x.c;});
+  L.polyline(pts,{color:r.color,weight:4,dashArray:"8,8",opacity:.9}).addTo(capaP);
+  r.paradas.forEach(function(x,i){
+    if(!x.c) return;
+    var ok=est(idP(r,i)).hecha;
+    var ic=L.divIcon({className:"",html:'<div class="pin'+(ok?' ok':'')+'">'+(i+1)+'</div>',iconSize:[26,26],iconAnchor:[13,13]});
+    L.marker(x.c,{icon:ic}).bindTooltip(x.n).addTo(capaP);
+  });
+  mapaP.fitBounds(L.latLngBounds(pts),{padding:[24,24]});
+  setTimeout(function(){ mapaP.invalidateSize(); mapaP.fitBounds(L.latLngBounds(pts),{padding:[24,24]}); },100);
+}
+
+
+/* ---------- Añadir y eliminar en todas las secciones ---------- */
+var SECS = {
+  tapas:{arr:function(){return TAPAS;}, grupos:function(){return TAPAS_GRUPOS;}, etq:"Qué pedir", ton:"la tapa"},
+  museos:{arr:function(){return MUSEOS;}, grupos:function(){return MUSEOS_GRUPOS;}, etq:"Qué ver"},
+  comer:{arr:function(){return COMER;}, grupos:function(){return COMER_GRUPOS;}, etq:"Qué pedir"},
+  monu:{arr:function(){return MONU;}, grupos:function(){return MONU_GRUPOS;}, etq:"Qué ver"},
+  curio:{arr:function(){return CURIO;}, grupos:function(){return CURIO_GRUPOS;}, etq:"Qué ver"}
+};
+function vivos(sec){
+  return SECS[sec].arr().filter(function(t){return !OCULTOS[t.id];}).concat(EXTRAS.filter(function(x){return x.sec===sec;}));
+}
+function nOcultos(sec){ var n=0; for(var k in OCULTOS){ if(OCULTOS[k]===sec) n++; } return n; }
+function barraX(sec, sinAnadir){
+  var c = nOcultos(sec==="paradas"?"paseos":sec), h = "";
+  if(sinAnadir && !c) return "";
+  var una = (sinAnadir || !c) ? " una" : "";
+  h += '<div class="botones barraX'+una+'">';
+  if(!sinAnadir) h += '<button class="btn peq" data-xadd="'+sec+'">➕ Añadir</button>';
+  if(c) h += '<button class="btn peq sec" data-xrest="'+(sec==="paradas"?"paseos":sec)+'">↩ Restaurar eliminados ('+c+')</button>';
+  h += '</div>';
+  return h;
+}
+var CAMPOS = {
+  tapas:[["nombre","Nombre *"],["tipo","Tipo de sitio"],["dir","Dirección"],["tapa","Qué pedir"],["det","Detalle"],["web","Página web"]],
+  museos:[["nombre","Nombre *"],["tipo","Tipo"],["dir","Dirección"],["tapa","Qué ver"],["det","Detalle"],["web","Página web"]],
+  comer:[["nombre","Nombre *"],["tipo","Tipo de cocina"],["dir","Dirección"],["tapa","Qué pedir"],["det","Detalle"],["web","Página web"]],
+  monu:[["nombre","Nombre *"],["tipo","Tipo"],["dir","Dirección"],["tapa","Qué ver"],["det","Detalle"],["web","Página web"]],
+  curio:[["nombre","Nombre *"],["tipo","Tipo"],["dir","Dirección"],["tapa","Qué ver / el dato"],["det","Detalle"],["web","Página web"]],
+  paseos:[["nombre","Nombre de la ruta *"],["det","Introducción"]],
+  paradas:[["nombre","Nombre de la parada *"],["dir","Dirección (opcional)"],["det","Descripción"],["web","Enlace para saber más"]]
+};
+var formX = null; // {sec, item}
+function abrirX(sec, item){
+  formX = {sec:sec, item:item||null};
+  var t = item || {}, h = '<div class="form"><h3>'+(item?'Editar':'Añadir')+'</h3>';
+  CAMPOS[sec].forEach(function(c){
+    var long = (c[0]==="det");
+    h += '<label>'+esc(c[1])+'</label>' + (long ? '<textarea id="x-'+c[0]+'">'+esc(t[c[0]]||"")+'</textarea>' : '<input id="x-'+c[0]+'" value="'+esc(t[c[0]]||"")+'"'+(c[0]==="web"?' type="url" inputmode="url"':'')+'>');
+  });
+  if(SECS[sec]){
+    var gs = SECS[sec].grupos(), sel = t.grupo || (gs[0]&&gs[0].id) , gsel = (sec==="tapas"? grupoT : sec==="museos"? grupoM : sec==="comer"? grupoC : (XG[sec]||"todos"));
+    if(!item && gsel && gsel!=="todos") sel = gsel;
+    h += '<label>Apartado</label><select id="x-grupo">'+gs.map(function(g){return '<option value="'+g.id+'"'+(g.id===sel?' selected':'')+'>'+esc(g.nombre)+'</option>';}).join("")+'</select>';
+  }
+  h += '<div class="botones"><button class="btn" id="x-guardar">Guardar</button><button class="btn sec" id="x-cancelar">Cancelar</button></div></div>';
+  var m = document.getElementById("modalX"); m.innerHTML = h; m.classList.remove("hidden"); m.scrollTop = 0;
+}
+function cerrarX(){ formX = null; var m = document.getElementById("modalX"); m.classList.add("hidden"); m.innerHTML = ""; }
+function guardarX_(){
+  var v = function(k){ var e = document.getElementById("x-"+k); return e ? e.value.trim() : ""; };
+  var nombre = v("nombre");
+  if(!nombre){ var e0 = document.getElementById("x-nombre"); e0.focus(); e0.style.borderColor="#a50f2d"; return; }
+  var sec = formX.sec, t = formX.item;
+  if(!t){
+    t = {id:"x-"+Date.now().toString(36)+Math.floor(Math.random()*1000).toString(36), sec:sec, x:true};
+    if(sec==="paradas") t.ruta = rutaP;
+    EXTRAS.push(t);
+  }
+  CAMPOS[sec].forEach(function(c){ t[c[0]] = v(c[0]); });
+  if(SECS[sec]){ t.grupo = v("grupo"); t.etq = SECS[sec].etq; }
+  guardarX(); cerrarX();
+  if(sec==="paseos"||sec==="paradas") renderPaseos(); else mantenerScroll();
+}
+function eliminarX(id){
+  var ex = EXTRAS.filter(function(x){return x.id===id;})[0];
+  if(ex){
+    EXTRAS = EXTRAS.filter(function(x){return x.id!==id && x.ruta!==id;});
+  } else {
+    OCULTOS[id] = (seccion==="rutas"?"rutas":seccion);
+  }
+  delete ESTADO[id];
+  guardarX(); guardar();
+  if(seccion==="paseos"){ if(rutaP===id) rutaP = null; renderPaseos(); } else mantenerScroll();
+}
+function restaurarX(sec){
+  for(var k in OCULTOS){ if(OCULTOS[k]===sec) delete OCULTOS[k]; }
+  guardarX();
+  if(sec==="paseos") renderPaseos(); else mantenerScroll();
+}
+var XG = {monu:"todos", curio:"todos"}, XF = {monu:"todas", curio:"todas"};
+function renderX(sec){
+  var gs = SECS[sec].grupos(), todosV = vivos(sec), ix = "";
+  gs.forEach(function(g){
+    var n = todosV.filter(function(t){return t.grupo===g.id;}).length;
+    ix += '<button class="bbtn'+(XG[sec]===g.id?' on':'')+'" data-gx="'+sec+'|'+g.id+'"><b>'+esc(g.nombre)+'</b><span>'+n+(n===1?' sitio':' sitios')+'</span></button>';
+  });
+  ix += '<button class="bbtn ancho'+(XG[sec]==="todos"?' on':'')+'" data-gx="'+sec+'|todos"><b>Todos</b></button>';
+  document.getElementById("indice-"+sec).innerHTML = ix;
+  Array.prototype.forEach.call(document.querySelectorAll("#filtros-"+sec+" .chip"), function(c){ c.classList.toggle("on", c.dataset.fx===sec+"|"+XF[sec]); });
+  var html = "", algo = false;
+  gs.forEach(function(g){
+    if(XG[sec]!=="todos" && XG[sec]!==g.id) return;
+    var piezas = "", k = 0;
+    todosV.forEach(function(t){
+      if(t.grupo!==g.id) return;
+      k++;
+      var e = est(t.id);
+      if(XF[sec]==="pendientes" && e.hecha) return;
+      if(XF[sec]==="favoritas" && !e.fav) return;
+      piezas += tarjeta(t, k, false); algo = true;
+    });
+    if(piezas) html += '<div class="barrio"><span>'+esc(g.nombre)+'</span></div>'+piezas;
+  });
+  if(!algo) html = '<div class="vacio">No hay ningún sitio en esta lista todavía.</div>';
+  document.getElementById("lista-"+sec).innerHTML = barraX(sec) + html;
+}
+
+/* ---------- Estado ---------- */
+var ESTADO = {};   // id -> {hecha, fav, nota, web}
+var PROPIAS = [];  // tabernas añadidas por la persona
+var K_EST = "segovia_tabernas_v1", K_PRO = "segovia_propias_v1", K_OCU = "segovia_ocultos_v1", K_EXT = "segovia_extras_v1";
+var OCULTOS = {};  // id -> sección (elementos de serie eliminados)
+var EXTRAS = [];   // elementos añadidos en cualquier sección
+function cargar(){
+  try{ var s = localStorage.getItem(K_EST); if(s) ESTADO = JSON.parse(s)||{}; }catch(e){ ESTADO = {}; }
+  try{ var p = localStorage.getItem(K_PRO); if(p) PROPIAS = JSON.parse(p)||[]; }catch(e){ PROPIAS = []; }
+  try{ var o = localStorage.getItem(K_OCU); if(o) OCULTOS = JSON.parse(o)||{}; }catch(e){ OCULTOS = {}; }
+  try{ var x = localStorage.getItem(K_EXT); if(x) EXTRAS = JSON.parse(x)||[]; }catch(e){ EXTRAS = []; }
+}
+function guardarX(){ try{ localStorage.setItem(K_OCU, JSON.stringify(OCULTOS)); localStorage.setItem(K_EXT, JSON.stringify(EXTRAS)); }catch(e){} }
+function guardar(){ try{ localStorage.setItem(K_EST, JSON.stringify(ESTADO)); }catch(e){} }
+function guardarPropias(){ try{ localStorage.setItem(K_PRO, JSON.stringify(PROPIAS)); }catch(e){} }
+function est(id){ if(!ESTADO[id]) ESTADO[id] = {hecha:false,fav:false,nota:"",web:""}; return ESTADO[id]; }
+
+var filtro = "todas", editando = null, borrando = null, vista = "indice";
+
+/* ---------- Utilidades ---------- */
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+function dirMaps(t){ if(t.mapq) return t.mapq; return t.nombre+", "+(t.dir||"")+", Segovia"; }
+function urlLugar(t){ return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(dirMaps(t)); }
+function urlWeb(t){
+  var w = (t.web || est(t.id).web || "").trim();
+  if(!w) return "";
+  if(!/^https?:\/\//i.test(w)) w = "https://"+w;
+  return w;
+}
+function urlRuta(lista){
+  var pts = lista.map(function(t){ return (t.dir? t.dir : t.nombre)+", Segovia"; });
+  if(pts.length<2) return urlLugar(lista[0]);
+  var o = encodeURIComponent(pts[0]);
+  var d = encodeURIComponent(pts[pts.length-1]);
+  var w = pts.slice(1,-1).map(encodeURIComponent).join("%7C");
+  return "https://www.google.com/maps/dir/?api=1&origin="+o+"&destination="+d+(w?"&waypoints="+w:"")+"&travelmode=walking";
+}
+function todas(){ return TABERNAS.filter(function(t){return !OCULTOS[t.id];}).concat(PROPIAS); }
+function barriosTodos(){
+  var l = BARRIOS.slice(), vistos = {};
+  PROPIAS.forEach(function(t){
+    if(t.barrioNuevo && !vistos[t.barrioNuevo]){
+      vistos[t.barrioNuevo] = true;
+      l.push({id:"nuevo:"+t.barrioNuevo, nombre:t.barrioNuevo, sub:"Añadido por ti"});
+    }
+  });
+  return l;
+}
+function barrioDe(t){ return t.barrioNuevo ? "nuevo:"+t.barrioNuevo : t.barrio; }
+
+/* ---------- Render ---------- */
+function tarjeta(t, n, propia){
+  var e = est(t.id), web = urlWeb(t);
+  var h = '<div class="card'+(e.hecha?' hecha':'')+'" id="c-'+t.id+'">';
+  var pp = (propia===true), px = !!t.x;
+  h += '<div class="cab"><div class="num'+(pp?' mas':'')+'">'+(pp?'+':n)+'</div><div><h3>'+esc(t.nombre)+((pp||px)?'<span class="propia">tuya</span>':'')+'</h3>';
+  var sub = [t.anio, t.tipo].filter(Boolean).join(" · ");
+  if(sub) h += '<div class="sub">'+esc(sub)+'</div>';
+  h += '</div><button class="fav'+(e.fav?' on':'')+'" data-fav="'+t.id+'" aria-label="Favorita">'+(e.fav?'★':'☆')+'</button></div>';
+  if(t.tapa) h += '<div class="tapa"><div class="et">'+esc(t.etq||"Qué pedir")+'</div><div class="nom">'+esc(t.tapa)+'</div>'+(t.det?'<div class="det">'+esc(t.det)+'</div>':'')+'</div>';
+  h += '<div class="datos">'+(t.dir?'<div>📍 '+esc(t.dir)+'</div>':'')+(t.metro?'<div>🧭 '+esc(t.metro)+'</div>':'')+(t.horario?'<div>⏰ '+esc(t.horario)+'</div>':'')+(t.precio?'<div>💶 '+esc(t.precio)+'</div>':'')+(t.gratis?'<div>🆓 '+esc(t.gratis)+'</div>':'')+'</div>';
+  if(e.nota) h += '<div class="aviso" style="background:#fff8e1;border-left-color:var(--mostaza)"><b>Mi nota:</b> '+esc(e.nota).replace(/\n/g,"<br>")+'</div>';
+  if(t.aviso) h += '<div class="aviso">'+esc(t.aviso)+'</div>';
+  h += '<details><summary>Más: notas, web e historia</summary>';
+  h += '<p><b>Mis notas:</b></p><textarea data-nota="'+t.id+'" placeholder="Qué tal estuvo, qué pediste, precio…">'+esc(e.nota||"")+'</textarea>';
+  h += '<div class="webin"><p><b>Página web:</b></p><input type="url" inputmode="url" data-web="'+t.id+'" value="'+esc(t.web? t.web : (e.web||""))+'" placeholder="www.ejemplo.es"'+(t.web?' readonly':'')+' style="width:100%;border:2px solid var(--linea);border-radius:10px;padding:11px;font-size:1rem;font-family:inherit"></div>';
+  if(t.tambien && t.tambien.length){
+    h += '<p><b>También se pide:</b></p><ul class="tb">'+t.tambien.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul>';
+  }
+  if(t.curio) h += '<p><b>Curiosidad:</b> '+esc(t.curio)+'</p>';
+  if(pp){
+    h += '<div class="botones"><button class="btn peq sec" data-editar="'+t.id+'">✏️ Editar</button>';
+    h += '<button class="btn peq sec" data-borrar="'+t.id+'">'+(borrando===t.id?'¿Seguro? Pulsa otra vez':'🗑 Borrar')+'</button></div>';
+  } else if(propia!=="ref"){
+    h += '<div class="botones">'+(px?'<button class="btn peq sec" data-xed="'+t.id+'">✏️ Editar</button>':'<span></span>');
+    h += '<button class="btn peq sec" data-xdel="'+t.id+'">'+(borrando===t.id?'¿Seguro? Pulsa otra vez':'🗑 Eliminar')+'</button></div>';
+  }
+  h += '</details>';
+  h += '<div class="botones">';
+  h += '<button class="btn peq '+(e.hecha?'ok':'sec')+'" data-hecha="'+t.id+'">'+(e.hecha?'✔ Visitada':'Marcar visitada')+'</button>';
+  h += '<a class="btn peq sec" target="_blank" rel="noopener" href="'+urlLugar(t)+'">📍 Cómo llegar</a>';
+  if(web) h += '<a class="btn peq sec" target="_blank" rel="noopener" href="'+esc(web)+'">🌐 Web</a>';
+  if(t.tel) h += '<a class="btn peq sec" href="tel:'+t.tel.replace(/\s/g,"")+'">📞 Llamar</a>';
+  h += '</div></div>';
+  return h;
+}
+
+function visible(t){
+  var e = est(t.id);
+  if(filtro==="pendientes") return !e.hecha;
+  if(filtro==="favoritas") return e.fav;
+  return true;
+}
+
+function render(){
+  var all = todas(), total = all.length, hechas = 0;
+  all.forEach(function(t){ if(est(t.id).hecha) hechas++; });
+  document.getElementById("progresoTxt").textContent = "Visitadas: "+hechas+" de "+total;
+  document.getElementById("barra").style.width = (total? Math.round(hechas/total*100) : 0)+"%";
+
+  var ind = document.getElementById("vistaIndice"), lis = document.getElementById("vistaLista");
+  ind.classList.toggle("hidden", vista!=="indice");
+  lis.classList.toggle("hidden", vista==="indice");
+  var bs = barriosTodos();
+  document.getElementById("tituloRutas").textContent = vista==="indice" ? "Rutas tabernas" : (vista==="todos" ? "Todas las tabernas" : ((bs.filter(function(b){return b.id===vista;})[0]||{}).nombre || "Barrio"));
+  document.getElementById("volver").textContent = vista==="indice" ? "‹ Segovia" : "‹ Barrios";
+
+  if(vista==="indice"){
+    var h = "";
+    bs.forEach(function(b){
+      var n = all.filter(function(t){return barrioDe(t)===b.id;});
+      var v = n.filter(function(t){return est(t.id).hecha;}).length;
+      h += '<button class="bbtn" style="--c:'+(COLORES[b.id]||"#2a78b8")+'" data-barrio="'+esc(b.id)+'"><b>'+esc(b.corto||b.nombre)+'</b><span>'+n.length+(n.length===1?' taberna':' tabernas')+' · '+v+(v===1?' visitada':' visitadas')+'</span></button>';
+    });
+    h += '<button class="bbtn ancho" data-barrio="todos"><b>Ver todas las tabernas</b></button>';
+    document.getElementById("indice").innerHTML = h;
+    iniciarMapa();
+    return;
+  }
+
+  var html = "", algo = false;
+  bs.forEach(function(b){
+    if(vista!=="todos" && b.id!==vista) return;
+    var base = TABERNAS.filter(function(t){return barrioDe(t)===b.id && !OCULTOS[t.id];});
+    var mias = PROPIAS.filter(function(t){return barrioDe(t)===b.id;});
+    var piezas = "", visibles = [];
+    base.forEach(function(t){
+      if(visible(t)){
+        piezas += tarjeta(t, TABERNAS.indexOf(t)+1, false);
+        if(t.camino && filtro==="todas") piezas += '<div class="camino">🚶 '+esc(t.camino)+'</div>';
+        visibles.push(t); algo = true;
+      }
+    });
+    mias.forEach(function(t){
+      if(visible(t)){ piezas += tarjeta(t, "+", true); visibles.push(t); algo = true; }
+    });
+    if(piezas){
+      if(vista==="todos") html += '<div class="barrio"><span>'+esc(b.nombre)+'</span><small>'+esc(b.sub)+'</small></div>';
+      html += '<div class="barrio-acc"><a target="_blank" rel="noopener" href="'+urlRuta(visibles)+'">🗺️ '+(visibles.length>1?'Ruta en Maps':'Ver en Maps')+'</a></div>';
+      html += piezas;
+    }
+  });
+  if(!algo) html = '<div class="vacio">No hay ninguna taberna en esta lista todavía.</div>';
+  document.getElementById("lista").innerHTML = barraX("rutas",true) + html;
+}
+
+function renderTapas(){
+  var ix = "";
+  TAPAS_GRUPOS.forEach(function(g){
+    var n = itemsGrupo(g.id).length;
+    ix += '<button class="bbtn'+(grupoT===g.id?' on':'')+'" data-salto="'+g.id+'"><b>'+esc(g.nombre)+'</b><span>'+n+(n===1?' sitio':' sitios')+'</span></button>';
+  });
+  ix += '<button class="bbtn ancho'+(grupoT==="todos"?' on':'')+'" data-salto="todos"><b>Todas las tapas</b></button>';
+  document.getElementById("indiceT").innerHTML = ix;
+  var html = "", algo = false;
+  TAPAS_GRUPOS.forEach(function(g){
+    var piezas = "";
+    if(grupoT!=="todos" && grupoT!==g.id) return;
+    itemsGrupo(g.id).forEach(function(it, i){
+      var t = it.t, e = est(t.id);
+      if(filtroT==="pendientes" && e.hecha) return;
+      if(filtroT==="favoritas" && !e.fav) return;
+      piezas += tarjeta(t, i+1, it.ref?"ref":false);
+      if(it.ref) piezas += '<div class="enruta">🍷 También está en Rutas tabernas</div>';
+      algo = true;
+    });
+    if(piezas) html += '<div class="barrio" id="g-'+g.id+'"><span>'+esc(g.nombre)+'</span></div>'+piezas;
+  });
+  if(!algo) html = '<div class="vacio">No hay ningún sitio en esta lista todavía.</div>';
+  document.getElementById("listaT").innerHTML = barraX("tapas") + html;
+}
+
+function renderMuseos(){
+  var ix = "";
+  MUSEOS_GRUPOS.forEach(function(g){
+    var n = vivos("museos").filter(function(t){return t.grupo===g.id;}).length;
+    ix += '<button class="bbtn'+(grupoM===g.id?' on':'')+'" data-gm="'+g.id+'"><b>'+esc(g.nombre)+'</b><span>'+n+(n===1?' sitio':' sitios')+'</span></button>';
+  });
+  ix += '<button class="bbtn ancho'+(grupoM==="todos"?' on':'')+'" data-gm="todos"><b>Todos</b></button>';
+  document.getElementById("indiceM").innerHTML = ix;
+  var html = "", algo = false;
+  MUSEOS_GRUPOS.forEach(function(g){
+    if(grupoM!=="todos" && grupoM!==g.id) return;
+    var piezas = "", k = 0;
+    vivos("museos").forEach(function(t){
+      if(t.grupo!==g.id) return;
+      k++;
+      var e = est(t.id);
+      if(filtroM==="pendientes" && e.hecha) return;
+      if(filtroM==="favoritas" && !e.fav) return;
+      piezas += tarjeta(t, k, false); algo = true;
+    });
+    if(piezas) html += '<div class="barrio"><span>'+esc(g.nombre)+'</span></div>'+piezas;
+  });
+  if(!algo) html = '<div class="vacio">No hay ningún sitio en esta lista todavía.</div>';
+  document.getElementById("listaM").innerHTML = barraX("museos") + html;
+}
+
+/* ---------- Mapa ---------- */
+var ZONAS = {
+  azoguejo:   [[40.9492,-4.1205],[40.9492,-4.1160],[40.9466,-4.1150],[40.9460,-4.1192],[40.9476,-4.1206]],
+  real:       [[40.9512,-4.1218],[40.9512,-4.1188],[40.9492,-4.1186],[40.9492,-4.1214]],
+  plaza:      [[40.9516,-4.1252],[40.9516,-4.1219],[40.9496,-4.1219],[40.9496,-4.1252]],
+  infanta:    [[40.9532,-4.1242],[40.9532,-4.1212],[40.9517,-4.1212],[40.9517,-4.1242]],
+  juderia:    [[40.9495,-4.1278],[40.9495,-4.1244],[40.9476,-4.1244],[40.9476,-4.1278]],
+  extramuros: [[40.9600,-4.1320],[40.9600,-4.1180],[40.9540,-4.1180],[40.9540,-4.1320]],
+  alrededores:[[40.9860,-4.1180],[40.9860,-4.1080],[40.9800,-4.1080],[40.9800,-4.1180]]
+};
+var COLORES = {azoguejo:"#2a78b8",real:"#d4a017",plaza:"#2f6b3f",infanta:"#8a3fa8",juderia:"#d9661b",extramuros:"#0f8a8a",alrededores:"#6f625c"};
+var mapa = null;
+function iniciarMapa(){
+  var cont = document.getElementById("mapa");
+  if(typeof L==="undefined"){ cont.innerHTML = '<div class="vacio">El mapa necesita conexión a internet.</div>'; return; }
+  if(mapa){ setTimeout(function(){ mapa.invalidateSize(); }, 50); return; }
+  mapa = L.map("mapa", {zoomControl:true});
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:"© OpenStreetMap"}).addTo(mapa);
+  var centrales = [];
+  BARRIOS.forEach(function(b){
+    var z = ZONAS[b.id]; if(!z) return;
+    var c = COLORES[b.id];
+    var poly = L.polygon(z, {color:c, weight:3, fillColor:c, fillOpacity:.22}).addTo(mapa);
+    poly.bindTooltip(b.corto||b.nombre, {permanent:true, direction:"center", className:"zona"});
+    poly.on("click", function(){ ir("#b-"+encodeURIComponent(b.id)); });
+    if(b.id!=="alrededores") centrales.push(poly);
+  });
+  mapa.fitBounds(L.featureGroup(centrales).getBounds(), {padding:[8,8]});
+  var etiquetas = function(){ cont.classList.toggle("sin-etiquetas", mapa.getZoom()<14); };
+  mapa.on("zoomend", etiquetas); etiquetas();
+  setTimeout(function(){ mapa.invalidateSize(); }, 100);
+}
+
+/* ---------- Formulario: añadir / editar ---------- */
+function formulario(t){
+  var e = t ? est(t.id) : {nota:"",web:""};
+  var op = BARRIOS.map(function(b){ return '<option value="'+b.id+'"'+((t ? t.barrio===b.id : vista===b.id)?' selected':'')+'>'+esc(b.nombre)+'</option>'; }).join("");
+  var nuevos = {}; PROPIAS.forEach(function(x){ if(x.barrioNuevo) nuevos[x.barrioNuevo]=1; });
+  Object.keys(nuevos).forEach(function(n){ op += '<option value="nuevo:'+esc(n)+'"'+(t && t.barrioNuevo===n?' selected':'')+'>'+esc(n)+'</option>'; });
+  op += '<option value="__otro">➕ Otro barrio (lo escribo yo)</option>';
+  var h = '<div class="form"><h3>'+(t?'Editar taberna':'Añadir una taberna')+'</h3>';
+  h += '<label>Nombre *</label><input id="f-nombre" value="'+esc(t?t.nombre:"")+'" placeholder="Nombre de la taberna">';
+  h += '<label>Barrio</label><select id="f-barrio">'+op+'</select>';
+  h += '<input id="f-barrio-nuevo" class="hidden" placeholder="Nombre del barrio" style="margin-top:8px">';
+  h += '<label>Dirección</label><input id="f-dir" value="'+esc(t?t.dir:"")+'" placeholder="Calle y número">';
+  h += '<label>Tapa o plato típico</label><input id="f-tapa" value="'+esc(t?t.tapa:"")+'" placeholder="Lo que hay que pedir">';
+  h += '<label>Página web</label><input id="f-web" type="url" inputmode="url" value="'+esc(e.web||"")+'" placeholder="www.ejemplo.es">';
+  h += '<label>Teléfono</label><input id="f-tel" type="tel" value="'+esc(t?t.tel:"")+'">';
+  h += '<label>Mis notas</label><textarea id="f-nota">'+esc(e.nota||"")+'</textarea>';
+  h += '<div class="botones"><button class="btn" id="f-guardar">Guardar</button><button class="btn sec" id="f-cancelar">Cancelar</button></div></div>';
+  return h;
+}
+function abrirForm(t){
+  editando = t ? t.id : null;
+  var f = document.getElementById("formAnadir");
+  f.innerHTML = formulario(t); f.classList.remove("hidden");
+  f.scrollIntoView({behavior:"smooth", block:"start"});
+}
+function cerrarForm(){
+  editando = null;
+  var f = document.getElementById("formAnadir"); f.classList.add("hidden"); f.innerHTML = "";
+}
+function guardarForm(){
+  var v = function(id){ return document.getElementById(id).value.trim(); };
+  var nombre = v("f-nombre");
+  if(!nombre){ document.getElementById("f-nombre").focus(); document.getElementById("f-nombre").style.borderColor="#a50f2d"; return; }
+  var sel = document.getElementById("f-barrio").value, barrio = "", barrioNuevo = "";
+  if(sel==="__otro"){ barrioNuevo = v("f-barrio-nuevo"); if(!barrioNuevo){ document.getElementById("f-barrio-nuevo").focus(); return; } }
+  else if(sel.indexOf("nuevo:")===0){ barrioNuevo = sel.slice(6); }
+  else { barrio = sel; }
+  var datos = {nombre:nombre, barrio:barrio, barrioNuevo:barrioNuevo, dir:v("f-dir"), tapa:v("f-tapa"), tel:v("f-tel"), tipo:"", anio:""};
+  var t;
+  if(editando){
+    t = PROPIAS.filter(function(x){return x.id===editando;})[0];
+    for(var k in datos) t[k] = datos[k];
+  } else {
+    datos.id = "p"+Date.now().toString(36)+Math.floor(Math.random()*1000).toString(36);
+    PROPIAS.push(datos); t = datos;
+  }
+  var e = est(t.id); e.web = v("f-web"); e.nota = document.getElementById("f-nota").value;
+  guardar(); guardarPropias(); cerrarForm();
+  if(vista!=="todos") vista = barrioDe(t);
+  render();
+  var c = document.getElementById("c-"+t.id); if(c) c.scrollIntoView({block:"center"});
+}
+
+/* ---------- Eventos ---------- */
+document.addEventListener("click", function(ev){
+  var el = ev.target.closest("[data-hecha],[data-fav],[data-f],[data-editar],[data-borrar],[data-barrio],[data-ft],[data-salto],[data-fm],[data-gm],[data-gp],[data-fc],[data-gc],[data-xdel],[data-xed],[data-xadd],[data-xrest],[data-gx],[data-fx],#x-guardar,#x-cancelar,#otrasP,#btnAnadir,#f-guardar,#f-cancelar");
+  if(!el) return;
+  if(el.id==="x-guardar"){ guardarX_(); return; }
+  if(el.id==="x-cancelar"){ cerrarX(); return; }
+  if(el.dataset.xadd){ abrirX(el.dataset.xadd, null); return; }
+  if(el.dataset.xrest){ restaurarX(el.dataset.xrest); return; }
+  if(el.dataset.xed){
+    var it = EXTRAS.filter(function(x){return x.id===el.dataset.xed;})[0];
+    if(it) abrirX(it.sec, it); return;
+  }
+  if(el.dataset.xdel){
+    var did = el.dataset.xdel;
+    if(borrando===did){ borrando = null; eliminarX(did); }
+    else { borrando = did; mantenerScroll(); }
+    return;
+  }
+  if(el.dataset.gx){ var pg = el.dataset.gx.split("|"); XG[pg[0]] = pg[1]; renderX(pg[0]); return; }
+  if(el.dataset.fx){ var pf = el.dataset.fx.split("|"); XF[pf[0]] = pf[1]; renderX(pf[0]); return; }
+  if(el.dataset.salto){ grupoT = el.dataset.salto; renderTapas(); return; }
+  if(el.dataset.gc){ grupoC = el.dataset.gc; renderComer(); return; }
+  if(el.dataset.fc){
+    filtroC = el.dataset.fc;
+    Array.prototype.forEach.call(document.querySelectorAll("#filtrosC .chip"), function(c){ c.classList.toggle("on", c.dataset.fc===filtroC); });
+    renderComer(); return;
+  }
+  if(el.dataset.gp){ rutaP = el.dataset.gp; renderPaseos(); window.scrollTo(0,0); return; }
+  if(el.id==="otrasP"){ rutaP = null; renderPaseos(); window.scrollTo(0,0); return; }
+  if(el.dataset.gm){ grupoM = el.dataset.gm; renderMuseos(); return; }
+  if(el.dataset.fm){
+    filtroM = el.dataset.fm;
+    Array.prototype.forEach.call(document.querySelectorAll("#filtrosM .chip"), function(c){ c.classList.toggle("on", c.dataset.fm===filtroM); });
+    renderMuseos(); return;
+  }
+  if(el.dataset.ft){
+    filtroT = el.dataset.ft;
+    Array.prototype.forEach.call(document.querySelectorAll("#filtrosT .chip"), function(c){ c.classList.toggle("on", c.dataset.ft===filtroT); });
+    renderTapas(); return;
+  }
+  if(el.dataset.barrio){ ir("#b-"+encodeURIComponent(el.dataset.barrio)); return; }
+  if(el.id==="btnAnadir"){ abrirForm(null); return; }
+  if(el.id==="f-guardar"){ guardarForm(); return; }
+  if(el.id==="f-cancelar"){ cerrarForm(); return; }
+  if(el.dataset.editar){
+    abrirForm(PROPIAS.filter(function(x){return x.id===el.dataset.editar;})[0]); return;
+  }
+  if(el.dataset.borrar){
+    var id = el.dataset.borrar;
+    if(borrando===id){
+      PROPIAS = PROPIAS.filter(function(x){return x.id!==id;}); delete ESTADO[id]; borrando = null;
+      guardar(); guardarPropias(); render();
+    } else { borrando = id; mantenerScroll(true); }
+    return;
+  }
+  if(el.dataset.hecha){
+    var e1 = est(el.dataset.hecha); e1.hecha = !e1.hecha; guardar(); mantenerScroll();
+  } else if(el.dataset.fav){
+    var e2 = est(el.dataset.fav); e2.fav = !e2.fav; guardar(); mantenerScroll();
+  } else if(el.dataset.f){
+    filtro = el.dataset.f;
+    Array.prototype.forEach.call(document.querySelectorAll("#filtros .chip"), function(c){ c.classList.toggle("on", c.dataset.f===filtro); });
+    render();
+  }
+});
+document.addEventListener("change", function(ev){
+  var t = ev.target;
+  if(t.id==="f-barrio"){ document.getElementById("f-barrio-nuevo").classList.toggle("hidden", t.value!=="__otro"); return; }
+  if(t.dataset && t.dataset.web){ est(t.dataset.web).web = t.value.trim(); guardar(); mantenerScroll(true); }
+});
+function mantenerScroll(){
+  var y = window.scrollY;
+  var abiertos = Array.prototype.map.call(document.querySelectorAll("details[open]"), function(d){ return d.closest(".card").id; });
+  if(seccion==="tapas") renderTapas(); else if(seccion==="museos") renderMuseos(); else if(seccion==="paseos") renderPaseos(); else if(seccion==="comer") renderComer(); else if(seccion==="monu"||seccion==="curio") renderX(seccion); else render();
+  abiertos.forEach(function(id){ var c=document.getElementById(id); if(c){ var d=c.querySelector("details"); if(d) d.open=true; } });
+  window.scrollTo(0,y);
+}
+document.addEventListener("input", function(ev){
+  var t = ev.target;
+  if(t.dataset && t.dataset.nota){ est(t.dataset.nota).nota = t.value; guardar(); }
+});
+
+function aplicar(){
+  var h = location.hash, enRutas = (h==="#rutas" || h.indexOf("#b-")===0), enTapas = (h==="#tapas"), enMuseos = (h==="#museos"), enPaseos = (h==="#paseos"), enComer = (h==="#comer"), enMonu = (h==="#monu"), enCurio = (h==="#curio");
+  document.getElementById("inicio").classList.toggle("hidden", enRutas || enTapas || enMuseos || enPaseos || enComer || enMonu || enCurio);
+  document.getElementById("rutas").classList.toggle("hidden", !enRutas);
+  document.getElementById("tapas").classList.toggle("hidden", !enTapas);
+  document.getElementById("museos").classList.toggle("hidden", !enMuseos);
+  document.getElementById("paseos").classList.toggle("hidden", !enPaseos);
+  document.getElementById("comer").classList.toggle("hidden", !enComer);
+  document.getElementById("monu").classList.toggle("hidden", !enMonu);
+  document.getElementById("curio").classList.toggle("hidden", !enCurio);
+  cerrarX(); borrando = null;
+  seccion = enMonu ? "monu" : enCurio ? "curio" : enTapas ? "tapas" : (enComer ? "comer" : enPaseos ? "paseos" : enMuseos ? "museos" : (enRutas ? "rutas" : "inicio"));
+  if(enMuseos){ borrando = null; renderMuseos(); }
+  if(enPaseos){ rutaP = null; renderPaseos(); }
+  if(enComer){ borrando = null; renderComer(); }
+  if(enMonu){ renderX("monu"); }
+  if(enCurio){ renderX("curio"); }
+  if(enTapas){ borrando = null; renderTapas(); }
+  if(enRutas){
+    vista = h.indexOf("#b-")===0 ? decodeURIComponent(h.slice(3)) : "indice";
+    if(vista!=="indice" && vista!=="todos" && !barriosTodos().some(function(b){return b.id===vista;})) vista = "indice";
+    borrando = null; cerrarForm();
+    render();
+  }
+  window.scrollTo(0,0);
+}
+function ir(hash){
+  try{ history.pushState({n:1},"",hash); }catch(e){ location.hash = hash; }
+  aplicar();
+}
+document.getElementById("abrirRutas").addEventListener("click", function(){ ir("#rutas"); });
+document.getElementById("abrirTapas").addEventListener("click", function(){ ir("#tapas"); });
+document.getElementById("abrirMuseos").addEventListener("click", function(){ ir("#museos"); });
+document.getElementById("abrirComer").addEventListener("click", function(){ ir("#comer"); });
+document.getElementById("abrirMonu").addEventListener("click", function(){ ir("#monu"); });
+document.getElementById("abrirCurio").addEventListener("click", function(){ ir("#curio"); });
+["monu","curio"].forEach(function(id){
+  document.getElementById("volver-"+id).addEventListener("click", function(){
+    if(history.state && history.state.n){ history.back(); } else { try{ history.replaceState({},"",location.pathname||"./"); }catch(e){} aplicar(); }
+  });
+});
+document.getElementById("volverComer").addEventListener("click", function(){
+  if(history.state && history.state.n){ history.back(); } else { try{ history.replaceState({},"",location.pathname||"./"); }catch(e){} aplicar(); }
+});
+document.getElementById("abrirPaseos").addEventListener("click", function(){ ir("#paseos"); });
+document.getElementById("volverPaseos").addEventListener("click", function(){
+  if(rutaP){ rutaP = null; renderPaseos(); window.scrollTo(0,0); return; }
+  if(history.state && history.state.n){ history.back(); } else { try{ history.replaceState({},"",location.pathname||"./"); }catch(e){} aplicar(); }
+});
+document.getElementById("volverMuseos").addEventListener("click", function(){
+  if(history.state && history.state.n){ history.back(); } else { try{ history.replaceState({},"",location.pathname||"./"); }catch(e){} aplicar(); }
+});
+document.getElementById("volverTapas").addEventListener("click", function(){
+  if(history.state && history.state.n){ history.back(); } else { try{ history.replaceState({},"",location.pathname||"./"); }catch(e){} aplicar(); }
+});
+document.getElementById("volver").addEventListener("click", function(){
+  var destino = vista==="indice" ? (location.pathname||"./") : "#rutas";
+  if(history.state && history.state.n){ history.back(); } else { try{ history.replaceState({},"",destino); }catch(e){} aplicar(); }
+});
+window.addEventListener("popstate", aplicar);
+window.addEventListener("hashchange", aplicar);
+
+/* ---------- Inicio ---------- */
+cargar();
+ordenarInicio();
+aplicar();
+
+if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){
+  window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });
+}
+</script>
+</body>
+</html>
