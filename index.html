@@ -684,6 +684,39 @@ var PASEOS = [
    {n:"Torre de Juan II (Alcázar)", c:[40.9528,-4.1326], d:"152 escalones, de caracol estrecho, en un solo sentido. La visita de arriba dura como mucho 25 minutos.", u:"https://www.alcazardesegovia.com"},
    {n:"Postigo del Consuelo", c:null, d:"Desde aquí se ve el trazado del Acueducto entrando en la ciudad.", u:"https://turismodesegovia.com/sites/default/files/Media/Files/2022-10/Miradores%20en%20Segovia.pdf"},
    {n:"Paseo del Salón de Isabel II", c:[40.9479,-4.1262], d:"Paseo sobre la muralla sur, con vistas a la sierra y al cinturón verde de la ciudad.", u:"https://www.spain.info/es/ruta/segovia-un-dia/"}
+  ]},
+ {id:"p-pinarillo", color:"#8a3fa8", nombre:"Pinarillo y miradores del Alcázar", corto:"Pinarillo y miradores",
+  intro:"Paseo verde por el Pinarillo, el pinar donde está el cementerio judío, con parada en los miradores desde los que se ve el Alcázar. Es parte de los Paseos verdes de Turismo de Segovia.",
+  paradas:[
+   {n:"Mirador del Último Pino", c:null, d:"Una pequeña señal indica el desvío a dos miradores. Este es el primero.", u:"https://www.turismodesegovia.com/sites/default/files/Media/Files/2026-09/2026%20Paseos%20verdes%20por%20la%20ciudad%20de%20Segovia.pdf"},
+   {n:"Cementerio judío del Pinarillo", c:null, d:"Se extiende por la ladera del pinar. Los pinos se sembraron en el siglo XIX.", u:"https://www.turismodesegovia.com/sites/default/files/Media/Files/2026-09/2026%20Paseos%20verdes%20por%20la%20ciudad%20de%20Segovia.pdf"},
+   {n:"Mirador del Alcázar", c:null, d:"Una de las panorámicas más espectaculares de Segovia, desde donde se tiene la sensación de poder abrazar el Alcázar.", u:"https://www.turismodesegovia.com/sites/default/files/Media/Files/2026-09/2026%20Paseos%20verdes%20por%20la%20ciudad%20de%20Segovia.pdf"},
+   {n:"Puente de San Lázaro", c:null, d:"Se baja por escaleras de piedra. Desde aquí se accede a las rutas por el valle del Clamores y por el Eresma.", u:"https://www.turismodesegovia.com/sites/default/files/Media/Files/2026-09/2026%20Paseos%20verdes%20por%20la%20ciudad%20de%20Segovia.pdf"}
+  ]},
+ {id:"p-camino-eresma", color:"#2f6b3f", nombre:"Camino Natural del Eresma", corto:"Camino Natural del Eresma",
+  intro:"Sendero lineal de más de 13 km desde Segovia siguiendo el río Eresma. Dificultad media, con escalones. Hay que organizar la vuelta.",
+  paradas:[
+   {n:"Altos de la Piedad (salida)", c:null, d:"Área de descanso frente al complejo hospitalario, con un crucero y los paneles de la ruta.", u:"https://www.terranostrum.es/senderismo/segovia/el-eresma-camino-natural"},
+   {n:"Valle del Eresma", c:null, d:"El valle está protegido por un plan especial de paisaje (Clamores-Pinarillo), así que no se puede construir.", u:"https://www.terranostrum.es/senderismo/segovia/segovia-y-alfoz/segovia-capital/el-eresma-camino-natural"},
+   {n:"Antigua estación de Hontanares de Eresma (final)", c:null, d:"Final del recorrido: unos 13,5 km, en torno a 3 h 30 min.", u:"https://www.terranostrum.es/senderismo/segovia/el-eresma-camino-natural"}
+  ]},
+ {id:"p-viaverde", color:"#0f8a8a", nombre:"Vía Verde del Eresma (etapa 1)", corto:"Vía Verde del Eresma",
+  intro:"Antigua vía de tren convertida en ruta de 25 km, de dificultad baja y apta para bici. Entre 3 y 6 horas andando, según la valoración oficial.",
+  paradas:[
+   {n:"Puente de Hierro (salida)", c:null, d:"Punto de partida de la etapa 1.", u:"https://lamaletainquieta.com/rutas-senderismo-segovia/"},
+   {n:"Estación de Yanguas-Carbonero (final)", c:null, d:"Final de la etapa, a 25 km lineales.", u:"https://lamaletainquieta.com/rutas-senderismo-segovia/"}
+  ]},
+ {id:"p-pesquerias", color:"#d9661b", nombre:"Pesquerías Reales (Valsaín)", corto:"Pesquerías Reales",
+  intro:"Paseo corto y fácil de 3 km por la sierra, con 30 m de desnivel. Hace falta coche.",
+  paradas:[
+   {n:"CENEAM (salida)", c:null, d:"Centro nacional de educación ambiental, punto de partida.", u:"https://lamaletainquieta.com/rutas-senderismo-segovia/"},
+   {n:"Boca del Asno (final)", c:null, d:"Final del sendero, unas 2 horas estimadas en total.", u:"https://lamaletainquieta.com/rutas-senderismo-segovia/"}
+  ]},
+ {id:"p-dosrios", color:"#a5262e", nombre:"Senda de los Dos Ríos (Sepúlveda)", corto:"Senda de los Dos Ríos",
+  intro:"Ruta de 5 km lineales por las Hoces del Duratón, de dificultad baja-media y sin permiso para particulares. Sepúlveda está a unos 60 km de Segovia.",
+  paradas:[
+   {n:"Casa del Parque de Sepúlveda", c:null, d:"Antigua iglesia románica de Santiago. Es el punto de salida.", u:"https://lamaletainquieta.com/rutas-senderismo-segovia/"},
+   {n:"Hoz del Duratón", c:null, d:"Cañón del río. Los grupos de más de 20 personas necesitan reserva previa.", u:"https://lamaletainquieta.com/rutas-senderismo-segovia/"}
   ]}
 ];
 var rutaP = null, mapaP = null, capaP = null;
@@ -743,9 +776,12 @@ var CURIO = [
 
 /* ---------- Restaurantes ---------- */
 var COMER_GRUPOS = [
+ {id:"asadores", nombre:"Asadores de cochinillo"},
  {id:"michelin", nombre:"Guía Michelin (seleccionados)"},
  {id:"bib", nombre:"Bib Gourmand"},
- {id:"soles", nombre:"Guía Repsol"}
+ {id:"soles", nombre:"Guía Repsol"},
+ {id:"tapeo", nombre:"Taberna, tapeo y menú del día"},
+ {id:"bodegas", nombre:"Bodegas y vino de Segovia"}
 ];
 var COMER = [
  {id:"r-josemaria", grupo:"michelin", nombre:"José María", tipo:"Asador clásico", etq:"Distinción",
@@ -767,7 +803,61 @@ var COMER = [
  {id:"r-reina", grupo:"soles", nombre:"Reina XIV", tipo:"Cocina de autor", etq:"Distinción",
   tapa:"1 Sol Repsol (novedad 2026)", det:"En La Granja de San Ildefonso, con el chef Borja Aldea.", dir:"La Granja de San Ildefonso", mapq:"Reina XIV La Granja de San Ildefonso"},
  {id:"r-marmitia", grupo:"soles", nombre:"Marmitia (Parador de Segovia)", tipo:"Cocina castellana de mercado", etq:"Distinción",
-  tapa:"Restaurante Guía Repsol 2026", det:"Cocina castellana de mercado en el Parador, con precio desde menos de 35 €. Tiene aparcamiento propio.", dir:"Carretera CL-601a, Segovia–Valladolid", tel:"921 443 737", mapq:"Marmitia Parador de Segovia"}
+  tapa:"Restaurante Guía Repsol 2026", det:"Cocina castellana de mercado en el Parador, con precio desde menos de 35 €. Tiene aparcamiento propio.", dir:"Carretera CL-601a, Segovia–Valladolid", tel:"921 443 737", mapq:"Marmitia Parador de Segovia"},
+ {id:"r-duque", grupo:"asadores", nombre:"Casa Duque", tipo:"Asador de carta", etq:"Dónde comer",
+  tapa:"Cochinillo en comedor clásico", det:"Asador de la calle Cervantes. Su web fecha la apertura en 1895. Debajo está la taberna Las Cuevas de Duque, con tapas más baratas.", dir:"Calle Cervantes, 12", tel:"921 462 487", mapq:"Casa Duque Segovia Calle Cervantes 12",
+  aviso:"Reserva obligatoria en fines de semana y festivos. No publica precios ni horario."},
+ {id:"r-bernardino", grupo:"asadores", nombre:"El Bernardino", tipo:"Asador con vistas", etq:"Dónde comer",
+  tapa:"Cochinillo con vistas al valle del Clamores", det:"Asador de la calle Cervantes. Es el único que publica precios, pero del cochinillo para llevar: cuarto 50 €, medio 90 € y entero 180 €.", dir:"Calle Cervantes, 3", mapq:"El Bernardino Segovia Calle Cervantes 3",
+  aviso:"Esos precios son para llevar, no de la carta del comedor. No se indica horario."},
+ {id:"r-figon", grupo:"asadores", nombre:"El Figón de los Comuneros", tipo:"Menú del día y cochinillo", etq:"Dónde comer",
+  tapa:"Menú del día 20 € · menú con cochinillo 39 €", det:"El menú del día incluye seis primeros y seis segundos a elegir, pan, vino y postre. Los jueves toca cocido (20 €).", dir:"Travesía del Patín, 4", mapq:"El Figón de los Comuneros Segovia",
+  aviso:"Cierra los martes. El menú del día no se sirve los jueves, festivos, agosto ni del 1 de diciembre al 20 de enero."},
+ {id:"r-casares", grupo:"asadores", nombre:"Casares", tipo:"Judiones y cochinillo", etq:"Dónde comer",
+  tapa:"Judiones y cochinillo", det:"Restaurante muy bien valorado por sus judiones y su cochinillo en las reseñas consultadas.", dir:"", mapq:"Restaurante Casares Segovia",
+  aviso:"No he podido confirmar su dirección ni su horario: míralos en Google Maps."},
+ {id:"r-maribel", grupo:"asadores", nombre:"Asador Maribel", tipo:"Asador de cenas", etq:"Dónde comer",
+  tapa:"Cochinillo con menú asequible", det:"Asador con fama de menú bueno y barato.", dir:"Avenida Padre Claret, 16", mapq:"Asador Maribel Segovia Avenida Padre Claret 16",
+  aviso:"Según una fuente abre de martes a sábado, en horario de cenas, y cierra del 8 al 18 de enero: confírmalo."},
+ {id:"r-sitio", grupo:"tapeo", nombre:"El Sitio", tipo:"Pinchos y comedor", etq:"Dónde comer",
+  tapa:"Pinchos y raciones en barra", det:"Barra de pinchos y raciones desde las 9:00 hasta la madrugada y carta castellana en el comedor.", dir:"Calle Infanta Isabel, 9", mapq:"El Sitio Segovia Infanta Isabel 9",
+  aviso:"Su web no declara cierre dominical, pero Google Maps lo daba cerrado."},
+ {id:"r-cuevas", grupo:"tapeo", nombre:"Las Cuevas de Duque", tipo:"Taberna", etq:"Dónde comer",
+  tapa:"Tapas más baratas bajo Casa Duque", det:"Taberna situada bajo Casa Duque.", dir:"Calle Santa Engracia, 6", mapq:"Las Cuevas de Duque Segovia"},
+ {id:"r-lopez", grupo:"tapeo", nombre:"Taberna López", tipo:"Cocina tradicional", etq:"Dónde comer",
+  tapa:"Carta corta y cocina casera", det:"En el barrio de San Lorenzo, fuera del casco histórico.", dir:"Calle San Cristóbal, 3", mapq:"Taberna López Segovia San Cristóbal 3",
+  horario:"13:30–16:00 y 20:00–23:00. Cierra los martes."},
+ {id:"r-sefardi", grupo:"tapeo", nombre:"El Fogón Sefardí", tipo:"Cocina sefardí y segoviana", etq:"Dónde comer",
+  tapa:"Recetario sefardí con cocina segoviana", det:"En la Casa Mudéjar, en plena Judería. Carta de precio medio.", dir:"Calle Judería Vieja, 17", mapq:"El Fogón Sefardí Segovia",
+  horario:"Todos los días, 13:30–17:00 y 20:30–24:00."},
+ {id:"r-pasapan", grupo:"tapeo", nombre:"Pasapán", tipo:"Platos económicos", etq:"Dónde comer",
+  tapa:"Platos de unos 10 €", det:"Local sencillo y barato, muy bien tratado en las reseñas.", dir:"Calle Colón, 5", mapq:"Pasapán Segovia Calle Colón 5",
+  aviso:"El horario (9:00–0:00 todos los días) y el precio salen de una sola guía: confírmalos."},
+ {id:"b-valtiendas", grupo:"bodegas", nombre:"Vino de Valtiendas (DOP)", tipo:"Única denominación solo de Segovia", etq:"Vino",
+  tapa:"Tintos de altura de los páramos del Duratón", det:"Es la única denominación de origen de vino asentada íntegramente en la provincia. Sus bodegas son pequeñas y familiares. Las de Alimentos de Segovia son Valmenia, González Fischer, Navaltallar, Pago El Almendro, José Galindo Winegrower y Malacepa.", dir:"", mapq:"Valtiendas Segovia", web:"https://dopvaltiendas.com/"},
+ {id:"b-almendro", grupo:"bodegas", nombre:"Pago El Almendro", tipo:"Bodega de Sacramenia", etq:"Vino",
+  tapa:"Los vinos que se sirven en Maracaibo", det:"Fundada en 1997. La elabora Óscar Hernando, sumiller y propietario de Maracaibo.", dir:"Calle Las Hilanderas, 11, Sacramenia", mapq:"Pago El Almendro Sacramenia",
+  aviso:"Una guía la marca como bodega que no admite visitas."},
+ {id:"b-valvina", grupo:"bodegas", nombre:"Bodega Valviña", tipo:"Bodega de Valtiendas", etq:"Vino",
+  tapa:"50 hectáreas de viñedo", det:"Elabora una amplia variedad de vinos de Valtiendas.", dir:"Valtiendas", mapq:"Bodega Valviña Valtiendas",
+  aviso:"Se puede visitar y catar previo contacto."},
+ {id:"b-vagal", grupo:"bodegas", nombre:"Bodegas Vagal", tipo:"Bodega familiar ecológica", etq:"Vino",
+  tapa:"Familia Galindo, vinos ecológicos", det:"Bodega familiar de Valtiendas, con muy buena valoración en reseñas.", dir:"Polígono 40, parcelas 2 y 3, Valtiendas", mapq:"Bodegas Vagal Valtiendas",
+  aviso:"No he confirmado si hay visitas ni su horario: pregunta antes."},
+ {id:"b-carlospj", grupo:"bodegas", nombre:"Bodegas Carlos PJ", tipo:"Bodega ecológica de Sacramenia", etq:"Vino",
+  tapa:"Pequeña cata familiar", det:"Bodega familiar con vino ecológico.", dir:"Calle Calvario, 70, Sacramenia", mapq:"Bodegas Carlos PJ Sacramenia",
+  aviso:"Pregunta antes de ir: no he confirmado horario de visitas."},
+ {id:"b-zarraguilla", grupo:"bodegas", nombre:"Bodegas Zarraguilla", tipo:"Cata en Sacramenia", etq:"Vino",
+  tapa:"Cata de 1 h 30 min", det:"Cata organizada, pensada para grupos. Se combina bien con una mañana en las Hoces del Duratón.", dir:"Sacramenia", mapq:"Bodegas Zarraguilla Sacramenia",
+  aviso:"Según una web de catas, mínimo 8 personas."},
+ {id:"b-malaparte", grupo:"bodegas", nombre:"Vinos Malaparte", tipo:"Bodega de Cuéllar", etq:"Vino",
+  tapa:"Vino de la Tierra de Castilla y León", det:"Socia de Alimentos de Segovia, en Cuéllar.", dir:"Cuéllar", mapq:"Vinos Malaparte Cuéllar"},
+ {id:"b-garciaserrano", grupo:"bodegas", nombre:"Bodega García Serrano", tipo:"Bodega de Nava de la Asunción", etq:"Vino",
+  tapa:"Vino de la Tierra de Castilla y León", det:"Socia de Alimentos de Segovia.", dir:"Nava de la Asunción", mapq:"Bodega García Serrano Nava de la Asunción"},
+ {id:"b-maracaibo", grupo:"bodegas", nombre:"Bodega de Casa Silvano · Maracaibo", tipo:"Bodega de más de 300 referencias", etq:"Vino",
+  tapa:"Vinos de su propia bodega", det:"Casa Silvano-Maracaibo sirve vinos de su bodega, Pago El Almendro (Valtiendas), y tiene más de 300 referencias.", dir:"Paseo Ezequiel González, 25", mapq:"Maracaibo Segovia Paseo Ezequiel González 25"},
+ {id:"b-rueda", grupo:"bodegas", nombre:"Rueda y Ribera del Duero (excursión)", tipo:"Las dos zonas grandes cerca", etq:"Vino",
+  tapa:"Verdejo en Rueda, tinto en Ribera", det:"A una hora en coche está Rueda (blancos de verdejo). Hacia el norte, la Ribera del Duero llega al extremo de la provincia (tintos de tempranillo).", dir:"", mapq:"Nieva Segovia bodegas Rueda"}
 ];
 var filtroC = "todas", grupoC = "todos";
 function renderComer(){
